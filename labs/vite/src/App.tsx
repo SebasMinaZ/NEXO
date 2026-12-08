@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { EstadoCarga } from "../../../packages/dominio/estado";
 import { validarCatalogo } from "../../../packages/dominio/esquemas";
+import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 
@@ -15,6 +16,9 @@ export function App() {
   const [intento, setIntento] = useState(0);
   // Paso 2: héroe elegido con el botón «Reclutar» de una tarjeta.
   const [seleccionado, setSeleccionado] = useState<Heroe | null>(null);
+  // Paso 4: texto del buscador. La lista filtrada se calcula en cada render, no se guarda en otro estado.
+  const [busqueda, setBusqueda] = useState("");
+  const visibles = catalogo.estado === "listo" ? filtrarHeroes(catalogo.datos, busqueda) : [];
   useEffect(() => {
     const controller = new AbortController();
     setCatalogo({ estado: "cargando" });
@@ -31,7 +35,9 @@ export function App() {
     {catalogo.estado === "listo" && <>
       <h2>{catalogo.datos.length} héroes disponibles</h2>
       <p role="status">{seleccionado ? `Héroe seleccionado: ${seleccionado.nombre}` : "Aún no has reclutado a ningún héroe."}</p>
-      <div className="catalogo">{catalogo.datos.map(heroe => <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={heroe => setSeleccionado(heroe)} />)}</div>
+      <label>Buscar por nombre <input type="search" value={busqueda} onChange={evento => setBusqueda(evento.target.value)} /></label>
+      {visibles.length === 0 && <p role="status">Ningún héroe coincide con la búsqueda.</p>}
+      <div className="catalogo">{visibles.map(heroe => <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={heroe => setSeleccionado(heroe)} />)}</div>
     </>}
   </main>;
 }
