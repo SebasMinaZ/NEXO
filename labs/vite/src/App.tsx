@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { EstadoCarga } from "../../../packages/dominio/estado";
 import { validarCatalogo } from "../../../packages/dominio/esquemas";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
+import { resumirEquipo } from "../../../packages/dominio/resumir";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 
@@ -18,7 +19,12 @@ export function App() {
   const [seleccionado, setSeleccionado] = useState<Heroe | null>(null);
   // Paso 4: texto del buscador. La lista filtrada se calcula en cada render, no se guarda en otro estado.
   const [busqueda, setBusqueda] = useState("");
-  const visibles = catalogo.estado === "listo" ? filtrarHeroes(catalogo.datos, busqueda) : [];
+  const heroes = catalogo.estado === "listo" ? catalogo.datos : [];
+  const visibles = filtrarHeroes(heroes, busqueda);
+  // Paso 5: por ahora el equipo es solo el héroe seleccionado; el paso 6 lo cambia por un equipo de hasta 4.
+  const equipo = seleccionado ? [seleccionado] : [];
+  const resumen = resumirEquipo(equipo);
+  const rolesSinCubrir = [...new Set(heroes.map(heroe => heroe.rol))].filter(rol => !equipo.some(heroe => heroe.rol === rol));
   useEffect(() => {
     const controller = new AbortController();
     setCatalogo({ estado: "cargando" });
@@ -35,6 +41,12 @@ export function App() {
     {catalogo.estado === "listo" && <>
       <h2>{catalogo.datos.length} héroes disponibles</h2>
       <p role="status">{seleccionado ? `Héroe seleccionado: ${seleccionado.nombre}` : "Aún no has reclutado a ningún héroe."}</p>
+      <section>
+        <h2>Resumen del equipo</h2>
+        <p>Coste: {resumen.coste} créditos · Potencia: {resumen.potencia}</p>
+        <p>Roles: {resumen.roles.join(", ") || "ninguno"}</p>
+        <p>Roles sin cubrir: {rolesSinCubrir.map(rol => `${rol} (por ejemplo, ${heroes.find(heroe => heroe.rol === rol)?.nombre})`).join(", ") || "ninguno"}</p>
+      </section>
       <label>Buscar por nombre <input type="search" value={busqueda} onChange={evento => setBusqueda(evento.target.value)} /></label>
       {visibles.length === 0 && <p role="status">Ningún héroe coincide con la búsqueda.</p>}
       <div className="catalogo">{visibles.map(heroe => <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={heroe => setSeleccionado(heroe)} />)}</div>
