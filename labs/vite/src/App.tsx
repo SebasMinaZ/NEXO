@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import type { EstadoCarga } from "../../../packages/dominio/estado";
-import { validarCatalogo } from "../../../packages/dominio/esquemas";
+import { validarCatalogo, validarPrimeraMision } from "../../../packages/dominio/esquemas";
+import { etiquetaMision } from "../../../packages/dominio/etiqueta";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { reclutar, sumarCreditos } from "../../../packages/dominio/reclutar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
-import type { Heroe } from "../../../packages/dominio/tipos";
+import type { Heroe, Mision } from "../../../packages/dominio/tipos";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 
 // Dirección del catálogo. VITE_CATALOGO_URL permite apuntar a un fixture local para probar errores.
@@ -27,12 +28,29 @@ export function App() {
   // Paso 5: el resumen se calcula a partir del equipo.
   const resumen = resumirEquipo(equipo);
   const rolesSinCubrir = [...new Set(heroes.map(heroe => heroe.rol))].filter(rol => !equipo.some(heroe => heroe.rol === rol));
+  // Paso 7: primera misión del catálogo y resultado de evaluarla.
+  const [mision, setMision] = useState<Mision | undefined>(undefined);
+  const [evaluacion, setEvaluacion] = useState<{ equipo: Heroe[]; mensajes: string[] } | null>(null);
+  const etiqueta = etiquetaMision(mision);
+  // Import dinámico: el módulo de evaluación solo se descarga cuando el usuario lo pide.
+  const evaluar = async (misionActual: Mision) => {
+    try {
+      const { evaluarMision } = await import("../../../packages/dominio/evaluarMision");
+      const problemas = evaluarMision(equipo, misionActual);
+      setEvaluacion({ equipo, mensajes: problemas.length > 0 ? problemas : ["El equipo cumple la misión."] });
+    } catch (error: unknown) {
+      setEvaluacion({ equipo, mensajes: ["No pudimos cargar la evaluación. Recarga la página."] });
+    }
+  };
   useEffect(() => {
     const controller = new AbortController();
     setCatalogo({ estado: "cargando" });
     fetch(URL_CATALOGO, { signal: controller.signal })
       .then(r => { if (!r.ok) throw new Error("No pudimos cargar los héroes"); return r.json(); })
-      .then((datos: unknown) => setCatalogo({ estado: "listo", datos: validarCatalogo(datos) }))
+      .then((datos: unknown) => {
+        setCatalogo({ estado: "listo", datos: validarCatalogo(datos) });
+        setMision(validarPrimeraMision(datos));
+      })
       .catch((e: unknown) => { if (!controller.signal.aborted) setCatalogo({ estado: "error", mensaje: e instanceof Error ? e.message : String(e) }); });
     return () => controller.abort();
   }, [intento]);
@@ -43,6 +61,13 @@ export function App() {
     {catalogo.estado === "listo" && <>
       <h2>{catalogo.datos.length} héroes disponibles</h2>
       <p role="status">{seleccionado ? `Héroe seleccionado: ${seleccionado.nombre}` : "Aún no has reclutado a ningún héroe."}</p>
+      <section>
+        <h2>Misión: {etiqueta.nombre}</h2>
+        <p>Presupuesto: {etiqueta.presupuesto} créditos</p>
+        <p>Roles requeridos: {mision?.rolesRequeridos.join(", ") ?? "ninguno"}</p>
+        {mision && <button onClick={() => evaluar(mision)}>Evaluar misión</button>}
+        {evaluacion?.equipo === equipo && <div role="status">{evaluacion.mensajes.map(mensaje => <p key={mensaje}>{mensaje}</p>)}</div>}
+      </section>
       <section>
         <h2>Resumen del equipo ({equipo.length}/4)</h2>
         {equipo.length > 0 && <>
