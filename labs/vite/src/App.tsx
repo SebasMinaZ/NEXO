@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { EstadoCarga } from "../../../packages/dominio/estado";
 import { validarCatalogo } from "../../../packages/dominio/esquemas";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
+import { reclutar, sumarCreditos } from "../../../packages/dominio/reclutar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { TarjetaHeroe } from "./TarjetaHeroe";
@@ -21,8 +22,9 @@ export function App() {
   const [busqueda, setBusqueda] = useState("");
   const heroes = catalogo.estado === "listo" ? catalogo.datos : [];
   const visibles = filtrarHeroes(heroes, busqueda);
-  // Paso 5: por ahora el equipo es solo el héroe seleccionado; el paso 6 lo cambia por un equipo de hasta 4.
-  const equipo = seleccionado ? [seleccionado] : [];
+  // Paso 6: equipo de hasta 4 héroes distintos. reclutar nunca modifica el array actual.
+  const [equipo, setEquipo] = useState<Heroe[]>([]);
+  // Paso 5: el resumen se calcula a partir del equipo.
   const resumen = resumirEquipo(equipo);
   const rolesSinCubrir = [...new Set(heroes.map(heroe => heroe.rol))].filter(rol => !equipo.some(heroe => heroe.rol === rol));
   useEffect(() => {
@@ -42,14 +44,19 @@ export function App() {
       <h2>{catalogo.datos.length} héroes disponibles</h2>
       <p role="status">{seleccionado ? `Héroe seleccionado: ${seleccionado.nombre}` : "Aún no has reclutado a ningún héroe."}</p>
       <section>
-        <h2>Resumen del equipo</h2>
+        <h2>Resumen del equipo ({equipo.length}/4)</h2>
+        {equipo.length > 0 && <>
+          <ul>{equipo.map(heroe => <li key={heroe.id}>{heroe.nombre}</li>)}</ul>
+          <p>Desglose del coste: {equipo.map(heroe => heroe.coste).join(" + ")} = {sumarCreditos(...equipo.map(heroe => heroe.coste))}</p>
+        </>}
+        {equipo.length === 4 && <p role="status">Equipo completo: no caben más héroes.</p>}
         <p>Coste: {resumen.coste} créditos · Potencia: {resumen.potencia}</p>
         <p>Roles: {resumen.roles.join(", ") || "ninguno"}</p>
         <p>Roles sin cubrir: {rolesSinCubrir.map(rol => `${rol} (por ejemplo, ${heroes.find(heroe => heroe.rol === rol)?.nombre})`).join(", ") || "ninguno"}</p>
       </section>
       <label>Buscar por nombre <input type="search" value={busqueda} onChange={evento => setBusqueda(evento.target.value)} /></label>
       {visibles.length === 0 && <p role="status">Ningún héroe coincide con la búsqueda.</p>}
-      <div className="catalogo">{visibles.map(heroe => <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={heroe => setSeleccionado(heroe)} />)}</div>
+      <div className="catalogo">{visibles.map(heroe => <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={heroe => { setSeleccionado(heroe); setEquipo(actual => reclutar(actual, heroe)); }} />)}</div>
     </>}
   </main>;
 }
