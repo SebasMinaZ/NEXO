@@ -1,11 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { validarCatalogo } from "../../../../../packages/dominio/esquemas";
 import { rutaHeroe } from "../../../components/EnlaceHeroe";
-import { Pendiente } from "../../../components/Pendiente";
+import { estadoDe } from "../../../lib/api";
+import { obtenerHeroe } from "../../../lib/catalogo";
 
 type Props = {
   params: Promise<{ id: string }>;
 };
+
+const ESTADISTICAS = ["fuerza", "inteligencia", "velocidad"] as const;
 
 // Reutiliza la validación de rutaHeroe: solo valen los enteros positivos.
 function esIdValido(id: number): boolean {
@@ -17,19 +21,35 @@ function esIdValido(id: number): boolean {
   }
 }
 
+// Paso 17: un 404 muestra not-found; cualquier otro fallo lo recoge error.tsx.
+async function cargarHeroe(id: number) {
+  try {
+    return await obtenerHeroe(id);
+  } catch (error: unknown) {
+    if (estadoDe(error) === 404) notFound();
+    throw error;
+  }
+}
+
 // Expediente de un héroe. La ruta debe funcionar al abrirla o recargarla directamente.
 export default async function ExpedienteHeroe({ params }: Props) {
   const { id } = await params;
   if (!esIdValido(Number(id))) notFound();
+  const [heroe] = validarCatalogo({ heroes: [await cargarHeroe(Number(id))] });
   return (
     <main className="pagina">
       <Link href="/catalogo">← Volver al catálogo</Link>
-      <h1>Expediente {id}</h1>
-      <Pendiente pasos={[15, 17, 5]} titulo="Datos del héroe">
-        Consulta obtenerHeroe(Number(id)) (paso 17). Si el id no es válido o la API responde 404, llama a notFound() de
-        next/navigation y crea app/heroes/[id]/not-found.tsx. Muestra retrato, rol, coste y las estadísticas recorriendo
-        el objeto (paso 5).
-      </Pendiente>
+      <h1>{heroe.nombre}</h1>
+      <p>
+        {heroe.rol} · {heroe.coste} créditos
+      </p>
+      <ul>
+        {ESTADISTICAS.map(estadistica => (
+          <li key={estadistica}>
+            {estadistica}: {heroe[estadistica]}
+          </li>
+        ))}
+      </ul>
     </main>
   );
 }

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import type { Heroe } from "../../../packages/dominio/tipos";
-import { EnlaceHeroe } from "./EnlaceHeroe";
+import { TarjetaHeroe } from "./TarjetaHeroe";
 import { Pendiente } from "./Pendiente";
 
 // Búsqueda por nombre y filtro por rol. Es un componente cliente porque usa estado.
@@ -16,7 +16,7 @@ export function FiltrosCatalogo({ heroes }: { heroes: Heroe[] }) {
   return (
     <>
       <label>
-        Buscar por nombre <input type="search" value={nombre} onChange={evento => setNombre(evento.target.value)} />
+        Buscar en esta página <input type="search" value={nombre} onChange={evento => setNombre(evento.target.value)} />
       </label>{" "}
       <label>
         Filtrar por rol{" "}
@@ -35,7 +35,7 @@ export function FiltrosCatalogo({ heroes }: { heroes: Heroe[] }) {
       <ul>
         {visibles.map(heroe => (
           <li key={heroe.id}>
-            <EnlaceHeroe heroe={heroe} />
+            <TarjetaHeroe heroe={heroe} />
           </li>
         ))}
       </ul>
