@@ -4,17 +4,22 @@ import { API_NEXO } from "./config";
 export const esObjeto = (valor: unknown): valor is Record<string, unknown> =>
   typeof valor === "object" && valor !== null;
 
-export const esNumeros = (valor: unknown): valor is number[] =>
-  Array.isArray(valor) && valor.every(elemento => typeof elemento === "number");
-
-export const esTextos = (valor: unknown): valor is string[] =>
-  Array.isArray(valor) && valor.every(elemento => typeof elemento === "string");
-
 /** Convierte la comprobación de un elemento en la de una lista de elementos. */
 export const esListaDe =
   <T>(esElemento: (valor: unknown) => valor is T) =>
   (valor: unknown): valor is T[] =>
     Array.isArray(valor) && valor.every(esElemento);
+
+/**
+ * La API respondió con éxito, pero el JSON no tiene la forma esperada (paso 21). No es un error HTTP
+ * (no tiene status) ni de red: por eso tiene su propia clase y la interfaz puede distinguirlo.
+ */
+export class RespuestaInvalidaError extends Error {
+  constructor() {
+    super("Respuesta inválida");
+    this.name = "RespuestaInvalidaError";
+  }
+}
 
 /** Devuelve el status HTTP de un error de la API, o undefined si no vino de una respuesta. */
 export function estadoDe(error: unknown): number | undefined {
@@ -41,16 +46,21 @@ async function revisar(response: Response): Promise<void> {
 
 const direccion = (ruta: string) => `${API_NEXO.replace(/\/$/, "")}${ruta}`;
 
+// Pide y devuelve el JSON tal como llegó, sin validarlo: quien lo llama debe comprobarlo.
+export async function pedirJSON(ruta: string, opciones?: RequestInit): Promise<unknown> {
+  // Si falla la red, fetch rechaza con un Error sin status y se propaga tal cual.
+  const response = await fetch(direccion(ruta), opciones);
+  await revisar(response);
+  return leerJSON(response);
+}
+
 export async function pedir<T>(
   ruta: string,
   esperado: (valor: unknown) => valor is T,
   opciones?: RequestInit,
 ): Promise<T> {
-  // Si falla la red, fetch rechaza con un Error sin status y se propaga tal cual.
-  const response = await fetch(direccion(ruta), opciones);
-  await revisar(response);
-  const cuerpo = await leerJSON(response);
-  if (!esperado(cuerpo)) throw new Error("Respuesta inválida");
+  const cuerpo = await pedirJSON(ruta, opciones);
+  if (!esperado(cuerpo)) throw new RespuestaInvalidaError();
   return cuerpo;
 }
 
@@ -64,6 +74,11 @@ function opcionesPrivadas(token: string, metodo: string, cuerpo?: object): Reque
     },
     body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
   };
+}
+
+// Igual que pedirJSON, pero con el token de la sesión.
+export function pedirJSONPrivado(ruta: string, token: string, metodo: string, cuerpo?: object): Promise<unknown> {
+  return pedirJSON(ruta, opcionesPrivadas(token, metodo, cuerpo));
 }
 
 export function pedirPrivado<T>(

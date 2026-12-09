@@ -1,45 +1,36 @@
-import { esListaDe, esNumeros, esObjeto, esTextos, eliminarPrivado, pedirPrivado } from "./api";
+import { eliminarPrivado, esListaDe, pedirJSONPrivado, pedirPrivado, RespuestaInvalidaError } from "./api";
+import { esEquipo, interpretarEquipo, type Equipo } from "./respuestaEquipo";
 
+export type { Equipo };
 export type EntradaEquipo = { nombre: string; integrantes: number[] };
-export type Equipo = {
-  id: number;
-  usuarioId: number;
-  nombre: string;
-  integrantes: number[];
-  coste: number;
-  potencia: number;
-  roles: string[];
-};
 
-// Las respuestas se validan campo por campo antes de usarlas.
-const esEquipo = (valor: unknown): valor is Equipo =>
-  esObjeto(valor) &&
-  typeof valor.id === "number" &&
-  typeof valor.usuarioId === "number" &&
-  typeof valor.nombre === "string" &&
-  esNumeros(valor.integrantes) &&
-  typeof valor.coste === "number" &&
-  typeof valor.potencia === "number" &&
-  esTextos(valor.roles);
+// Pide un equipo y comprueba el JSON con interpretarEquipo antes de devolverlo.
+// Un rechazo HTTP o un fallo de red ya salen de pedirPrivado; un JSON con otra forma lanza RespuestaInvalidaError.
+async function pedirEquipo(ruta: string, token: string, metodo: string, cuerpo?: object): Promise<Equipo> {
+  const json = await pedirJSONPrivado(ruta, token, metodo, cuerpo);
+  const resultado = interpretarEquipo(json);
+  if (!resultado.ok) throw new RespuestaInvalidaError();
+  return resultado.equipo;
+}
 
 export function listarEquipos(token: string): Promise<Equipo[]> {
   return pedirPrivado("/equipos", token, "GET", esListaDe(esEquipo));
 }
 
 export function obtenerEquipo(token: string, id: number): Promise<Equipo> {
-  return pedirPrivado(`/equipos/${id}`, token, "GET", esEquipo);
+  return pedirEquipo(`/equipos/${id}`, token, "GET");
 }
 
 export function crearEquipo(token: string, datos: EntradaEquipo): Promise<Equipo> {
-  return pedirPrivado("/equipos", token, "POST", esEquipo, datos);
+  return pedirEquipo("/equipos", token, "POST", datos);
 }
 
 export function reemplazarEquipo(token: string, id: number, datos: EntradaEquipo): Promise<Equipo> {
-  return pedirPrivado(`/equipos/${id}`, token, "PUT", esEquipo, datos);
+  return pedirEquipo(`/equipos/${id}`, token, "PUT", datos);
 }
 
 export function actualizarEquipo(token: string, id: number, cambios: Partial<EntradaEquipo>): Promise<Equipo> {
-  return pedirPrivado(`/equipos/${id}`, token, "PATCH", esEquipo, cambios);
+  return pedirEquipo(`/equipos/${id}`, token, "PATCH", cambios);
 }
 
 export function eliminarEquipo(token: string, id: number): Promise<void> {
