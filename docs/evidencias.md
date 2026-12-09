@@ -186,10 +186,13 @@ Pendiente:
 
 ## Módulo 6 · CI/CD y DevOps
 
-Archivo y símbolo:
+Archivo y símbolo: `.github/workflows/ci.yml` (jobs `verificar` y `subproyectos`)
 Prueba o captura:
+- Ejecución roja (un test roto, `build` no corre): _pendiente: pegar el enlace_
+- Ejecución verde: _pendiente: pegar el enlace_
+- Protección de `main` con los jobs del CI como requisito: _pendiente: captura de la regla_
 Qué aprendí:
-Pendiente:
+Pendiente: el despliegue a producción sale de `main` (paso 28), después de que el CI pase.
 
 ## Módulo 6 · Despliegue en producción
 
