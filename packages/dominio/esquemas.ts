@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { esObjeto } from "./estado";
-import type { Heroe } from "./tipos";
+import type { Heroe, Mision } from "./tipos";
 
 // Esquema de un héroe: lo que el catálogo debe traer para que la app pueda usarlo.
 // Los campos que no aparecen aquí (slug, poder, descripcion…) se descartan al validar.
@@ -24,6 +24,23 @@ const esquemaHeroe = z.object({
 });
 
 const esquemaCatalogo = z.object({ heroes: z.array(esquemaHeroe) });
+
+// Paso 7: las misiones se validan aparte para que un fallo en ellas no bloquee los héroes.
+const esquemaMision = z.object({
+  id: z.number().int(),
+  nombre: z.string(),
+  presupuesto: z.number(),
+  objetivo: z.number(),
+  rolesRequeridos: z.array(z.string()),
+});
+
+const esquemaMisiones = z.object({ misiones: z.array(esquemaMision) });
+
+/** Devuelve la primera misión válida del catálogo, o undefined si no hay o vienen mal. */
+export function validarPrimeraMision(datos: unknown): Mision | undefined {
+  const resultado = esquemaMisiones.safeParse(datos);
+  return resultado.success ? resultado.data.misiones[0] : undefined;
+}
 
 /**
  * Valida en ejecución la respuesta del catálogo antes de guardarla.
