@@ -5,7 +5,7 @@ const ESTADISTICAS = ["fuerza", "inteligencia", "velocidad"] as const;
 
 export function TarjetaHeroe({ heroe, onReclutar }: { heroe: Heroe; onReclutar: (heroe: Heroe) => void }) {
   return (
-    <article>
+    <article className="superficie">
       <h2>{heroe.nombre}</h2>
       <p>
         {heroe.rol} · {heroe.coste} créditos
