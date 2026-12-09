@@ -21,6 +21,7 @@
   --portada-alto: 38.75rem;
   --portada-texto-ancho: 40rem;
   --espacio-0: 0.125rem;
+  --espacio-tarjeta: 1.375rem;
   --espacio-seccion: 4.25rem;
   --altura-linea-titulo: 1.1;
   --interletra-titulo: -0.04em;
@@ -35,6 +36,7 @@
   --espacio-8: 4rem;
   --espacio-9: 5rem;
   --radio-sm: 6px;
+  --radio-tarjeta: 0.75rem;
   --radio-md: 8px;
   --radio-lg: 14px;
   --radio-pildora: 999px;

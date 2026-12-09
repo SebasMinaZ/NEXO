@@ -1,7 +1,7 @@
 .seccion {
   max-width: var(--ancho-maximo);
   margin: 0 auto;
-  padding: var(--espacio-seccion) var(--margen-pagina) 0;
+  padding: var(--espacio-seccion) var(--margen-pagina);
 }
 
 .titulo {
