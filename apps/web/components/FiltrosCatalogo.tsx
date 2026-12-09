@@ -1,26 +1,25 @@
 "use client";
 
-import { useState } from "react";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import type { Heroe } from "../../../packages/dominio/tipos";
+import { useFiltrosUrl } from "../hooks/useFiltrosUrl";
 import { TarjetaHeroe } from "./TarjetaHeroe";
-import { Pendiente } from "./Pendiente";
 
-// Búsqueda por nombre y filtro por rol. Es un componente cliente porque usa estado.
+// Búsqueda por nombre y filtro por rol. Los dos viven en la URL (paso 11): se pueden compartir y sobreviven a recargar.
 export function FiltrosCatalogo({ heroes }: { heroes: Heroe[] }) {
-  const [nombre, setNombre] = useState("");
-  const [rol, setRol] = useState("");
+  const { nombre, rol, cambiar } = useFiltrosUrl();
   const roles = [...new Set(heroes.map(heroe => heroe.rol))];
   const visibles = filtrarHeroes(heroes, nombre).filter(heroe => rol === "" || heroe.rol === rol);
 
   return (
     <>
       <label>
-        Buscar en esta página <input type="search" value={nombre} onChange={evento => setNombre(evento.target.value)} />
+        Buscar en esta página{" "}
+        <input type="search" value={nombre} onChange={evento => cambiar(evento.target.value, rol)} />
       </label>{" "}
       <label>
         Filtrar por rol{" "}
-        <select value={rol} onChange={evento => setRol(evento.target.value)}>
+        <select value={rol} onChange={evento => cambiar(nombre, evento.target.value)}>
           <option value="">Todos</option>
           {roles.map(opcion => (
             <option key={opcion} value={opcion}>
@@ -39,9 +38,6 @@ export function FiltrosCatalogo({ heroes }: { heroes: Heroe[] }) {
           </li>
         ))}
       </ul>
-      <Pendiente pasos={[11]} titulo="Filtros en la URL">
-        Escribe nombre y rol en la URL con serializarFiltros y léelos con useSearchParams.
-      </Pendiente>
     </>
   );
 }

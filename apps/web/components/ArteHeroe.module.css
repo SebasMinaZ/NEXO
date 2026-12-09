@@ -1,0 +1,9 @@
+.arte {
+  background-repeat: no-repeat;
+  background-size: calc(var(--columnas) * 100%) calc(var(--filas) * 100%);
+  background-position: calc(var(--col) / (var(--columnas) - 1) * 100%) calc(var(--fila) / (var(--filas) - 1) * 100%);
+}
+
+.vacio {
+  background: var(--color-chip);
+}

@@ -10,6 +10,7 @@
   --texto-titulo: clamp(1.875rem, 3vw, 2.625rem);
   --texto-display: clamp(3.25rem, 6vw, 5.25rem);
   --texto-marca: 2rem;
+  --texto-cabecera: clamp(2rem, 4vw, 3rem);
   --texto-mision: 1.5625rem;
   --texto-objetivo: 1.1875rem;
   --texto-cifra: 2.3125rem;
@@ -24,6 +25,13 @@
   --dialogo-ancho: 56.25rem;
   --dialogo-portada-alto: 16.875rem;
   --portada-texto-ancho: 40rem;
+  --escenario-alto: 28.75rem;
+  --unidades-ancho: 67.5rem;
+  --unidad-alto: 22.3125rem;
+  --plataforma-alto: 3.375rem;
+  --visual-heroe-alto: 19.375rem;
+  --panel-ancho: 21.875rem;
+  --retrato-mini: 2.6875rem;
   --espacio-0: 0.125rem;
   --espacio-dialogo: 2.25rem;
   --espacio-tarjeta: 1.375rem;

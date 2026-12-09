@@ -30,6 +30,33 @@ h2 {
   outline: 2px solid var(--color-foco);
   outline-offset: var(--espacio-1);
 }
+button {
+  font: inherit;
+  cursor: pointer;
+}
+progress,
+meter {
+  appearance: none;
+  border: 0;
+  border-radius: var(--radio-pildora);
+  background: var(--color-borde-fuerte);
+  overflow: hidden;
+}
+progress::-webkit-progress-bar,
+meter::-webkit-meter-bar {
+  border: 0;
+  background: var(--color-borde-fuerte);
+}
+progress::-webkit-progress-value,
+meter::-webkit-meter-optimum-value,
+meter::-webkit-meter-suboptimum-value,
+meter::-webkit-meter-even-less-good-value {
+  background: var(--color-acento);
+}
+progress::-moz-progress-bar,
+meter::-moz-meter-bar {
+  background: var(--color-acento);
+}
 a {
   color: inherit;
   text-decoration: none;
