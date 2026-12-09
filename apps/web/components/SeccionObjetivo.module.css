@@ -19,7 +19,7 @@
   letter-spacing: var(--interletra-titulo);
 }
 
-.titulo p:not(.kicker) {
+.descripcion {
   margin: 0;
   color: var(--color-texto-tenue);
   font-size: var(--texto-sm);

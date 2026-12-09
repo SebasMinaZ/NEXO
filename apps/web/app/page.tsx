@@ -16,7 +16,7 @@ export default async function Campana() {
             <p className="kicker">01 / El objetivo</p>
             <h2 id="titulo-objetivo">La ciudad no espera.</h2>
           </div>
-          <p>
+          <p className={estilos.descripcion}>
             Conoce el objetivo y sus condiciones.
             <br />
             Abre una misión antes de reunir a tu equipo.

@@ -5,8 +5,6 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--espacio-4);
-  max-width: var(--ancho-maximo);
-  margin: 0 auto;
   padding: var(--espacio-6) var(--margen-pagina);
   border-top: 1px solid var(--color-borde);
   color: var(--color-texto-tenue);
@@ -15,10 +13,10 @@
 
 .marca {
   font-family: var(--fuente-titulo);
-  font-size: var(--texto-marca);
+  font-size: var(--texto-lg);
   font-weight: 700;
   letter-spacing: var(--interletra-marca);
-  color: var(--color-texto);
+  color: var(--color-texto-tenue);
 }
 
 .pie p {

@@ -11,6 +11,8 @@
   --texto-display: clamp(3.25rem, 6vw, 5.25rem);
   --texto-marca: 2rem;
   --texto-mision: 1.5625rem;
+  --texto-objetivo: 1.1875rem;
+  --texto-cifra: 2.3125rem;
   --altura-linea: 1.6;
   --altura-ajustada: 1.2;
   --altura-parrafo: 1.7;
@@ -19,8 +21,11 @@
   --interletra-display: -0.048em;
   --cabecera-alto: 5.625rem;
   --portada-alto: 38.75rem;
+  --dialogo-ancho: 56.25rem;
+  --dialogo-portada-alto: 16.875rem;
   --portada-texto-ancho: 40rem;
   --espacio-0: 0.125rem;
+  --espacio-dialogo: 2.25rem;
   --espacio-tarjeta: 1.375rem;
   --espacio-seccion: 4.25rem;
   --altura-linea-titulo: 1.1;
@@ -36,6 +41,7 @@
   --espacio-8: 4rem;
   --espacio-9: 5rem;
   --radio-sm: 6px;
+  --radio-dialogo: 1.125rem;
   --radio-tarjeta: 0.75rem;
   --radio-md: 8px;
   --radio-lg: 14px;
