@@ -4,6 +4,7 @@ import { validarCatalogo, validarPrimeraMision } from "@dominio/esquemas";
 import { etiquetaMision } from "@dominio/etiqueta";
 import { filtrarHeroes } from "@dominio/filtrar";
 import { serializarFiltros } from "@dominio/filtros";
+import { potenciaEquipo } from "@dominio/potencia";
 import { sumarCreditos } from "@dominio/reclutar";
 import { resumirEquipo } from "@dominio/resumir";
 import type { Heroe } from "@dominio/tipos";
@@ -11,6 +12,7 @@ import { ProveedorEquipo, useEquipo } from "./equipo";
 import { EstadoCatalogo } from "./EstadoCatalogo";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 import { useCatalogo } from "./useCatalogo";
+import { useMedia } from "./useMedia";
 
 // Dirección del catálogo. VITE_CATALOGO_URL permite apuntar a un fixture local para probar errores.
 const URL_CATALOGO =
@@ -36,6 +38,9 @@ function Catalogo() {
   const equipo = ids.flatMap(id => heroes.filter(heroe => heroe.id === id));
   // Paso 5: el resumen se calcula a partir del equipo.
   const resumen = resumirEquipo(equipo);
+  // Paso 24: la potencia se calcula con la media de WASM si cargó, o con la de JavaScript si no.
+  const { media, fuente, aviso } = useMedia();
+  const potencia = potenciaEquipo(equipo, media);
   const rolesSinCubrir = roles.filter(rol => !equipo.some(heroe => heroe.rol === rol));
   // Paso 7: resultado de evaluar la misión.
   const [evaluacion, setEvaluacion] = useState<{ ids: number[]; mensaje: string } | null>(null);
@@ -96,8 +101,9 @@ function Catalogo() {
             )}
             {equipo.length === 4 && <p role="status">Equipo completo: no caben más héroes.</p>}
             <p>
-              Coste: {resumen.coste} créditos · Potencia: {resumen.potencia}
+              Coste: {resumen.coste} créditos · Potencia: {potencia} (calculada con {fuente})
             </p>
+            {aviso && <p role="status">{aviso}</p>}
             <p>Roles: {resumen.roles.join(", ") || "ninguno"}</p>
             <p>
               Roles sin cubrir:{" "}
