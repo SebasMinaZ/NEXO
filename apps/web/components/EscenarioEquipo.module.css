@@ -155,3 +155,7 @@
     min-height: var(--unidad-alto);
   }
 }
+
+.leyenda span:last-child {
+  text-transform: none;
+}

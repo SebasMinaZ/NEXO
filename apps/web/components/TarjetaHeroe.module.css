@@ -99,7 +99,6 @@
   justify-items: end;
   color: var(--color-texto-suave);
   font-size: var(--texto-3xs);
-  text-transform: uppercase;
 }
 
 .precio b {

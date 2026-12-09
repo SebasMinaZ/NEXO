@@ -111,6 +111,7 @@
   background: none;
   color: var(--color-enlace-activo);
   font-size: var(--texto-s);
+  text-decoration: underline;
 }
 
 .subtitulo button:disabled {

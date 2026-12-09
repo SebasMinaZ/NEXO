@@ -54,7 +54,7 @@ export function ArsenalHeroes({ heroes, idsEquipo, creditosRestantes, onAlternar
           Buscar agente
           <input
             type="search"
-            placeholder="Buscar por nombre…"
+            placeholder="Buscar por nombre o poder…"
             value={nombre}
             onChange={evento => cambiar(evento.target.value, rol)}
           />
