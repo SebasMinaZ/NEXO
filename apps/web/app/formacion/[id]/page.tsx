@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { FiltrosCatalogo } from "../../../components/FiltrosCatalogo";
 import { PanelEquipo } from "../../../components/PanelEquipo";
 import { Pendiente } from "../../../components/Pendiente";
 
@@ -24,7 +23,9 @@ export default async function Formacion({ params }: Props) {
       </Pendiente>
       <div className="dos-columnas">
         <section aria-label="Héroes disponibles">
-          <FiltrosCatalogo />
+          <Pendiente pasos={[4, 11]} titulo="Búsqueda y filtros">
+            Cuando cargues los héroes aquí, reutiliza FiltrosCatalogo pasándolos por props.
+          </Pendiente>
           <Pendiente pasos={[17, 25]} titulo="Héroes para reclutar">
             Reutiliza la lista del catálogo con TarjetaHeroe. El botón Reclutar despacha
             {' { tipo: "añadir", id } '} y marca la tarjeta como seleccionada.

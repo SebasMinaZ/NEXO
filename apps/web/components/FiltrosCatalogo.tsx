@@ -1,12 +1,47 @@
+"use client";
+
+import { useState } from "react";
+import { filtrarHeroes } from "../../../packages/dominio/filtrar";
+import type { Heroe } from "../../../packages/dominio/tipos";
+import { EnlaceHeroe } from "./EnlaceHeroe";
 import { Pendiente } from "./Pendiente";
 
-// Búsqueda por nombre y filtro por rol. Es un componente cliente: agrega "use client"
-// cuando uses estado. Los filtros se guardan en la URL para poder compartirlos.
-export function FiltrosCatalogo() {
+// Búsqueda por nombre y filtro por rol. Es un componente cliente porque usa estado.
+export function FiltrosCatalogo({ heroes }: { heroes: Heroe[] }) {
+  const [nombre, setNombre] = useState("");
+  const [rol, setRol] = useState("");
+  const roles = [...new Set(heroes.map(heroe => heroe.rol))];
+  const visibles = filtrarHeroes(heroes, nombre).filter(heroe => rol === "" || heroe.rol === rol);
+
   return (
-    <Pendiente pasos={[4, 11]} titulo="Búsqueda y filtros">
-      Usa filtrarHeroes (paso 4) sobre los héroes recibidos y serializarFiltros (paso 11) para escribir nombre y rol en
-      la URL. Al abrir un enlace compartido, lee los filtros con useSearchParams.
-    </Pendiente>
+    <>
+      <label>
+        Buscar por nombre <input type="search" value={nombre} onChange={evento => setNombre(evento.target.value)} />
+      </label>{" "}
+      <label>
+        Filtrar por rol{" "}
+        <select value={rol} onChange={evento => setRol(evento.target.value)}>
+          <option value="">Todos</option>
+          {roles.map(opcion => (
+            <option key={opcion} value={opcion}>
+              {opcion}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p role="status">
+        {visibles.length === 0 ? "Sin héroes" : `${visibles.length} ${visibles.length === 1 ? "héroe" : "héroes"}`}
+      </p>
+      <ul>
+        {visibles.map(heroe => (
+          <li key={heroe.id}>
+            <EnlaceHeroe heroe={heroe} />
+          </li>
+        ))}
+      </ul>
+      <Pendiente pasos={[11]} titulo="Filtros en la URL">
+        Escribe nombre y rol en la URL con serializarFiltros y léelos con useSearchParams.
+      </Pendiente>
+    </>
   );
 }
