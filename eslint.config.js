@@ -4,8 +4,8 @@ import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
-  // plantillas/ es del paso 15 y depende de Next.js, que todavía no está instalado.
-  globalIgnores(["dist", "plantillas", ".github/modernize"]),
+  // plantillas/ es el esqueleto sin instalar; apps/web tiene su propio lint de Next.js.
+  globalIgnores(["dist", "plantillas", ".github/modernize", "apps/web"]),
   js.configs.recommended,
   tseslint.configs.recommended,
   {

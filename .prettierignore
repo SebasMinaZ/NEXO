@@ -1,8 +1,11 @@
 dist
 node_modules
 package-lock.json
-# Paso 15: depende de Next.js.
+# Esqueleto original de apps/web.
 plantillas
+# Archivos generados por Next.js.
+.next
+apps/web/next-env.d.ts
 # Archivos entregados con la base del taller.
 tests/e2e
 playwright.config.ts
