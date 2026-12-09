@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { validarCatalogo } from "../../../../packages/dominio/esquemas";
 import { FiltrosCatalogo } from "../../components/FiltrosCatalogo";
-import { Pendiente } from "../../components/Pendiente";
+import { BotonActualizar } from "../../components/BotonActualizar";
 import { estadoDe } from "../../lib/api";
 import { obtenerHeroes } from "../../lib/catalogo";
 
@@ -33,6 +33,7 @@ export default async function Catalogo({ searchParams }: Props) {
     <main className="pagina">
       <p className="kicker">Arsenal de héroes</p>
       <h1>Catálogo</h1>
+      <BotonActualizar />
       {/* key: al cambiar de página, los filtros empiezan vacíos. */}
       <FiltrosCatalogo key={pagina} heroes={heroes} />
       <nav aria-label="Páginas del catálogo">
@@ -42,9 +43,6 @@ export default async function Catalogo({ searchParams }: Props) {
         </span>{" "}
         {respuesta.next && <Link href={`/catalogo?pagina=${pagina + 1}`}>Siguiente →</Link>}
       </nav>
-      <Pendiente pasos={[25]} titulo="Caché">
-        Usa la caché del paso 25 para no repetir peticiones.
-      </Pendiente>
     </main>
   );
 }
