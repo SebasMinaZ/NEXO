@@ -29,8 +29,6 @@ export function Briefing({ mision, onCerrar }: Props) {
     if (misionId === undefined) return;
     // Si se cierra el briefing antes de que llegue la respuesta, `vigente` queda en false y se descarta.
     let vigente = true;
-    setDetalle(undefined);
-    setErrorDetalle(undefined);
     consultarMision(misionId).then(
       datos => {
         if (vigente) setDetalle(datos);
@@ -131,7 +129,15 @@ export function Briefing({ mision, onCerrar }: Props) {
             </section>
             <section aria-label="Héroes de la misión" className={estilos.heroesMision}>
               <h3>Héroes de la misión</h3>
-              {errorDetalle && <AvisoError error={errorDetalle} onReintentar={() => setIntento(n => n + 1)} />}
+              {errorDetalle && (
+                <AvisoError
+                  error={errorDetalle}
+                  onReintentar={() => {
+                    setErrorDetalle(undefined);
+                    setIntento(n => n + 1);
+                  }}
+                />
+              )}
               {!errorDetalle && !detalle && <p role="status">Cargando misión…</p>}
               {detalle &&
                 (detalle.heroes.length === 0 ? (

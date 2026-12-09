@@ -68,7 +68,11 @@ export function Formacion({ mision, heroes }: Props) {
         onAlternar={alternar}
         onCerrar={() => setHeroeAbierto(null)}
       />
-      <Briefing mision={briefingAbierto} onCerrar={() => setBriefingAbierto(null)} />
+      <Briefing
+        key={briefingAbierto?.id ?? "cerrado"}
+        mision={briefingAbierto}
+        onCerrar={() => setBriefingAbierto(null)}
+      />
     </>
   );
 }

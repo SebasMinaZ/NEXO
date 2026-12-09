@@ -76,7 +76,7 @@ export function Misiones({ misiones }: { misiones: MisionCampana[] }) {
           );
         })}
       </ul>
-      <Briefing mision={abierta} onCerrar={() => setAbierta(null)} />
+      <Briefing key={abierta?.id ?? "cerrado"} mision={abierta} onCerrar={() => setAbierta(null)} />
     </>
   );
 }
