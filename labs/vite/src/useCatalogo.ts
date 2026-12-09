@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { cargarJSON } from "../../../packages/dominio/cargar";
-import { validarCatalogo, validarPrimeraMision } from "../../../packages/dominio/esquemas";
-import type { EstadoCarga } from "../../../packages/dominio/estado";
-import type { Heroe, Mision } from "../../../packages/dominio/tipos";
+import { cargarJSON } from "@dominio/cargar";
+import { validarCatalogo, validarPrimeraMision } from "@dominio/esquemas";
+import type { EstadoCarga } from "@dominio/estado";
+import type { Heroe, Mision } from "@dominio/tipos";
 
 // Paso 9: hook propio con la carga del catálogo.
 export function useCatalogo(url: string) {
@@ -10,7 +10,8 @@ export function useCatalogo(url: string) {
   const [mision, setMision] = useState<Mision | undefined>(undefined);
   const [intento, setIntento] = useState(0);
 
-  const mostrarError = (e: unknown) => setCatalogo({ estado: "error", mensaje: e instanceof Error ? e.message : String(e) });
+  const mostrarError = (e: unknown) =>
+    setCatalogo({ estado: "error", mensaje: e instanceof Error ? e.message : String(e) });
   const reintentar = () => setIntento(n => n + 1);
 
   useEffect(() => {
@@ -21,7 +22,9 @@ export function useCatalogo(url: string) {
         setCatalogo({ estado: "listo", datos: validarCatalogo(datos) });
         setMision(validarPrimeraMision(datos));
       })
-      .catch((e: unknown) => { if (!controller.signal.aborted) mostrarError(e); });
+      .catch((e: unknown) => {
+        if (!controller.signal.aborted) mostrarError(e);
+      });
     // Limpieza: se ejecuta al desmontar o antes de volver a pedir.
     return () => controller.abort();
   }, [url, intento]);

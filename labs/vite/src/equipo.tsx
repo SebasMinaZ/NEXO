@@ -1,7 +1,7 @@
 import { createContext, useContext, useReducer } from "react";
 import type { Dispatch, ReactNode } from "react";
-import { equipoReducer } from "../../../packages/dominio/equipoReducer";
-import type { Accion } from "../../../packages/dominio/equipoReducer";
+import { equipoReducer } from "@dominio/equipoReducer";
+import type { Accion } from "@dominio/equipoReducer";
 
 // Paso 10: estado global del equipo. Solo guarda IDs; los datos de cada héroe están en el catálogo.
 const ContextoEquipo = createContext<{ ids: number[]; despachar: Dispatch<Accion> } | null>(null);
