@@ -5,6 +5,10 @@ import type { Pagina } from "./catalogo";
 // Misión tal como la entrega la API v2: riesgo y descripción pueden faltar en las misiones creadas por coordinación.
 export type MisionCampana = Mision & { lugarId: number; riesgo?: string; descripcion?: string };
 
+// Las misiones creadas por coordinación pueden venir sin riesgo ni descripción: estos textos las completan.
+export const RIESGO_POR_DEFECTO = "Sin clasificar";
+export const DESCRIPCION_POR_DEFECTO = "Misión sin descripción por ahora.";
+
 const esTexto = (valor: unknown): valor is string => typeof valor === "string";
 
 const esMision = (valor: unknown): valor is MisionCampana =>

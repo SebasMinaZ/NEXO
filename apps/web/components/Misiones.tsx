@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { IMAGEN_MISIONES } from "../lib/imagenes";
-import type { MisionCampana } from "../lib/misiones";
+import { DESCRIPCION_POR_DEFECTO, RIESGO_POR_DEFECTO, type MisionCampana } from "../lib/misiones";
 import { Briefing } from "./Briefing";
 import estilos from "./Misiones.module.css";
 
@@ -43,17 +43,13 @@ export function Misiones({ misiones }: { misiones: MisionCampana[] }) {
                     sizes="(min-width: 1440px) 480px, (min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw"
                     className={`${estilos.imagen} ${POSICIONES[(mision.id - 1) % POSICIONES.length]}`}
                   />
-                  {mision.riesgo ? (
-                    <span className={estilos.chip}>Riesgo {mision.riesgo.toLowerCase()}</span>
-                  ) : (
-                    <span />
-                  )}
+                  <span className={estilos.chip}>Riesgo {(mision.riesgo ?? RIESGO_POR_DEFECTO).toLowerCase()}</span>
                   {activa && <span className={`${estilos.chip} ${estilos.elegida}`}>En planificación</span>}
                 </div>
                 <div className={estilos.resumen}>
                   <small className={estilos.operacion}>Operación {numeroOperacion(mision.id)}</small>
                   <h3>{mision.nombre}</h3>
-                  <p className={estilos.descripcion}>{mision.descripcion}</p>
+                  <p className={estilos.descripcion}>{mision.descripcion ?? DESCRIPCION_POR_DEFECTO}</p>
                   <div className={estilos.cifras}>
                     <span>
                       <b>2–4</b>héroes

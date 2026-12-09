@@ -5,7 +5,7 @@ import { useState } from "react";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { useEquipo } from "../context/equipo";
-import type { MisionCampana } from "../lib/misiones";
+import { RIESGO_POR_DEFECTO, type MisionCampana } from "../lib/misiones";
 import { ArsenalHeroes } from "./ArsenalHeroes";
 import { Briefing } from "./Briefing";
 import { EscenarioEquipo } from "./EscenarioEquipo";
@@ -45,7 +45,7 @@ export function Formacion({ mision, heroes }: Props) {
         </div>
         <p>Recluta tus unidades. Equilibra los roles. Prepara la operación.</p>
       </header>
-      <EscenarioEquipo equipo={equipo} riesgo={mision.riesgo} onVer={setHeroeAbierto} />
+      <EscenarioEquipo equipo={equipo} riesgo={mision.riesgo ?? RIESGO_POR_DEFECTO} onVer={setHeroeAbierto} />
       <div className={estilos.operaciones}>
         <ArsenalHeroes
           heroes={heroes}

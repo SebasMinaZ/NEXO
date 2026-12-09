@@ -58,6 +58,9 @@ export function Cabecera() {
             {ids.length}
           </b>
         </Link>
+        <Link href="/catalogo" aria-current={actual(ruta.startsWith("/catalogo"))}>
+          Catálogo
+        </Link>
         {sesion && (
           <Link href="/equipos" aria-current={actual(ruta.startsWith("/equipos"))}>
             Mis equipos

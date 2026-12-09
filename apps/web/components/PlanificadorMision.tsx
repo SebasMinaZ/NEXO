@@ -10,7 +10,7 @@ import { useAccion } from "../hooks/useAccion";
 import { asignarEquipo } from "../lib/consultas";
 import { crearEquipo, type Equipo } from "../lib/equipos";
 import { equipoSchema } from "../lib/formulario";
-import type { MisionCampana } from "../lib/misiones";
+import { DESCRIPCION_POR_DEFECTO, RIESGO_POR_DEFECTO, type MisionCampana } from "../lib/misiones";
 import { ArteHeroe } from "./ArteHeroe";
 import { AvisoError } from "./AvisoError";
 import estilos from "./PlanificadorMision.module.css";
@@ -87,7 +87,7 @@ export function PlanificadorMision({ mision, equipo, onRetirar, onVaciar, onVerR
         <span className={estilos.estado}>{listo ? "Lista para desplegar" : "En preparación"}</span>
       </div>
       <h2>{mision.nombre}</h2>
-      {mision.descripcion && <p className={estilos.descripcion}>{mision.descripcion}</p>}
+      <p className={estilos.descripcion}>{mision.descripcion ?? DESCRIPCION_POR_DEFECTO}</p>
       <button type="button" className={estilos.enlace} onClick={onVerRequisitos}>
         Ver requisitos de esta misión ↗
       </button>
@@ -100,11 +100,9 @@ export function PlanificadorMision({ mision, equipo, onRetirar, onVaciar, onVerR
         </p>
       </div>
       <div className={estilos.nivel}>
-        {mision.riesgo && (
-          <span>
-            Riesgo <b>{mision.riesgo}</b>
-          </span>
-        )}
+        <span>
+          Riesgo <b>{mision.riesgo ?? RIESGO_POR_DEFECTO}</b>
+        </span>
         <span>
           Objetivo <b>{mision.objetivo} pts</b>
         </span>
