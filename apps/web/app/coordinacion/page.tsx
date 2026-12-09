@@ -1,17 +1,19 @@
-import { Pendiente } from "../../components/Pendiente";
+import { FormularioMision } from "../../components/FormularioMision";
+import estilos from "../../components/Formulario.module.css";
+import { obtenerTodosLosHeroes } from "../../lib/catalogo";
+import { obtenerLugares } from "../../lib/misiones";
 
 // Vista de coordinación. La cabecera solo enlaza aquí si el rol es coordinador, pero
 // la API verifica el permiso: un operador que entre por la URL recibe 403.
-export default function Coordinacion() {
+export default async function Coordinacion() {
+  // Los lugares y los roles (los que tienen los héroes del catálogo) llenan las opciones del formulario.
+  const [lugares, heroes] = await Promise.all([obtenerLugares(), obtenerTodosLosHeroes()]);
+  const roles = [...new Set(heroes.map(heroe => heroe.rol))];
   return (
-    <main className="pagina">
+    <main className={estilos.pagina}>
       <p className="kicker">Vista de coordinación</p>
       <h1>Publicar misión</h1>
-      <Pendiente pasos={[19, 20]} titulo="Formulario de nueva misión">
-        Pide nombre, lugar, presupuesto (1 a 1000), objetivo (1 a 400) y roles requeridos sin repetir. Envía POST
-        /misiones con el token. Un 201 muestra la misión creada; un 403 muestra acceso denegado; un 400 muestra los
-        errores de cada campo.
-      </Pendiente>
+      <FormularioMision lugares={lugares} roles={roles} />
     </main>
   );
 }

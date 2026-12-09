@@ -1,0 +1,114 @@
+.expediente {
+  width: min(var(--dialogo-ancho), calc(100% - var(--espacio-6)));
+  max-height: calc(100vh - var(--espacio-6));
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-dialogo);
+  background: var(--color-superficie);
+  box-shadow: var(--sombra-dialogo);
+  color: var(--color-texto);
+  line-height: var(--altura-linea);
+}
+
+.expediente::backdrop {
+  background: var(--color-fondo-modal);
+}
+
+.contenido {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+
+.cuerpo {
+  min-height: var(--visual-heroe-alto);
+  background-color: var(--color-fondo-profundo);
+}
+
+.datos {
+  position: relative;
+  padding: var(--espacio-dialogo);
+}
+
+.cerrar {
+  position: absolute;
+  top: var(--espacio-4);
+  right: var(--espacio-4);
+  padding: var(--espacio-2) var(--espacio-4);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-pildora);
+  background: var(--color-chip);
+  color: var(--color-texto);
+  font-size: var(--texto-s);
+}
+
+.datos h2 {
+  margin: var(--espacio-2) 0 var(--espacio-3);
+  font-size: var(--texto-titulo);
+  letter-spacing: var(--interletra-titulo);
+  line-height: var(--altura-ajustada);
+}
+
+.poder {
+  color: var(--color-acento);
+}
+
+.cifras {
+  display: flex;
+  gap: var(--espacio-6);
+  margin: var(--espacio-4) 0;
+}
+
+.cifras dt {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-s);
+}
+
+.cifras dd {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-lg);
+}
+
+.estadisticas {
+  display: grid;
+  gap: var(--espacio-3);
+  margin-bottom: var(--espacio-5);
+}
+
+.estadisticas span {
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-s);
+}
+
+.estadisticas meter {
+  display: block;
+  width: 100%;
+  height: var(--espacio-2);
+}
+
+.reclutar {
+  width: 100%;
+  padding: var(--espacio-4);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-sm);
+  background: none;
+  color: var(--color-texto);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+}
+
+.reclutar[aria-pressed="true"] {
+  border-color: var(--color-acento);
+  background: var(--color-acento);
+  color: var(--color-sobre-acento);
+}
+
+@media (max-width: 600px) {
+  .contenido {
+    grid-template-columns: 1fr;
+  }
+}

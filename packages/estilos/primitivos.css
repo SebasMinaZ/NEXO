@@ -18,6 +18,13 @@
   --nexo-oro-200: #f3db9f;
   --nexo-coral-400: #f19383;
   --nexo-coral-200: #ffb5a9;
+  --nexo-tinta-800: #10262a;
+  --nexo-tinta-sombra: #06191dd9;
+  --nexo-tinta-modal: #030d12d9;
+  --nexo-tinta-velo: #06191d99;
+  --nexo-musgo-700: #31483e;
+  --nexo-lima-50: #e1edd6;
+  --nexo-salvia-200: #a4c5ae;
   --nexo-fuente-texto: "DM Sans", system-ui, sans-serif;
   --nexo-fuente-titulo: "Space Grotesk", system-ui, sans-serif;
 }

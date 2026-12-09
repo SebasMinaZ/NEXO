@@ -1,0 +1,27 @@
+.seccion {
+  max-width: var(--ancho-maximo);
+  margin: 0 auto;
+  padding: var(--espacio-seccion) var(--margen-pagina);
+}
+
+.titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espacio-4);
+  margin-bottom: var(--espacio-6);
+}
+
+.titulo h2 {
+  margin: var(--espacio-3) 0;
+  font-size: var(--texto-titulo);
+  letter-spacing: var(--interletra-titulo);
+}
+
+.descripcion {
+  margin: 0;
+  color: var(--color-texto-tenue);
+  font-size: var(--texto-sm);
+  line-height: var(--altura-parrafo);
+}

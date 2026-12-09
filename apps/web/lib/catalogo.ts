@@ -40,6 +40,16 @@ export function invalidarCatalogo(): void {
   cachesPorPagina.clear();
 }
 
+// Todos los héroes: pide la página 1 y, con su tamaño, las que falten. Sigue siendo el catálogo público en caché.
+export async function obtenerTodosLosHeroes(): Promise<Heroe[]> {
+  const primera = await obtenerHeroes(1);
+  const tamano = primera.results.length;
+  if (tamano === 0 || primera.next === null) return primera.results;
+  const paginas = Math.ceil(primera.count / tamano);
+  const resto = await Promise.all(Array.from({ length: paginas - 1 }, (_, indice) => obtenerHeroes(indice + 2)));
+  return [primera, ...resto].flatMap(pagina => pagina.results);
+}
+
 export async function obtenerHeroe(id: number): Promise<Heroe> {
   return pedir(`/heroes/${id}`, esHeroe);
 }
