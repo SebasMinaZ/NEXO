@@ -55,54 +55,114 @@ function Catalogo() {
       mostrarError(e);
     }
   };
-  return <>
-    {catalogo.estado === "listo" && <>
-      <h2>{catalogo.datos.length} héroes disponibles</h2>
-      <p role="status">{seleccionado ? `Héroe seleccionado: ${seleccionado.nombre}` : "Aún no has reclutado a ningún héroe."}</p>
-      <section>
-        <h2>Misión: {etiqueta.nombre}</h2>
-        <p>Presupuesto: {etiqueta.presupuesto} créditos</p>
-        <p>Roles requeridos: {mision?.rolesRequeridos.join(", ") ?? "ninguno"}</p>
-        {mision && <button onClick={evaluar}>Evaluar misión</button>}
-        {evaluacion?.ids === ids && <p role="status">{evaluacion.mensaje}</p>}
-      </section>
-      <section>
-        <h2>Resumen del equipo ({equipo.length}/4)</h2>
-        {equipo.length > 0 && <>
-          <ul>{equipo.map(heroe => <li key={heroe.id}>{heroe.nombre} <button aria-label={`Retirar a ${heroe.nombre}`} onClick={() => despachar({ tipo: "retirar", id: heroe.id })}>Retirar</button></li>)}</ul>
-          <button onClick={() => despachar({ tipo: "vaciar" })}>Vaciar equipo</button>
-          <p>Desglose del coste: {equipo.map(heroe => heroe.coste).join(" + ")} = {sumarCreditos(...equipo.map(heroe => heroe.coste))}</p>
-        </>}
-        {equipo.length === 4 && <p role="status">Equipo completo: no caben más héroes.</p>}
-        <p>Coste: {resumen.coste} créditos · Potencia: {resumen.potencia}</p>
-        <p>Roles: {resumen.roles.join(", ") || "ninguno"}</p>
-        <p>Roles sin cubrir: {rolesSinCubrir.map(rol => `${rol} (por ejemplo, ${heroes.find(heroe => heroe.rol === rol)?.nombre})`).join(", ") || "ninguno"}</p>
-      </section>
-      <label>Buscar por nombre <input type="search" value={nombre} onChange={evento => setNombre(evento.target.value)} /></label>
-      <label>Filtrar por rol <select value={rol} onChange={evento => setRol(evento.target.value)}>
-        <option value="">Todos</option>
-        {roles.map(opcion => <option key={opcion} value={opcion}>{opcion}</option>)}
-      </select></label>
-      <a href={enlace}>Compartir filtros</a>
-    </>}
-    {/* Paso 12: carga, error, lista vacía y selección rápida de los héroes filtrados. */}
-    <EstadoCatalogo
-      estado={catalogo.estado}
-      heroes={visibles}
-      error={catalogo.estado === "error" ? catalogo.mensaje : undefined}
-      onReintentar={reintentar}
-      onSeleccionar={id => setSeleccionado(heroes.find(heroe => heroe.id === id) ?? null)}
-    />
-    {catalogo.estado === "listo" && <div className="catalogo">{visibles.map(heroe => <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={heroe => { setSeleccionado(heroe); despachar({ tipo: "añadir", id: heroe.id }); }} />)}</div>}
-  </>;
+  return (
+    <>
+      {catalogo.estado === "listo" && (
+        <>
+          <h2>{catalogo.datos.length} héroes disponibles</h2>
+          <p role="status">
+            {seleccionado ? `Héroe seleccionado: ${seleccionado.nombre}` : "Aún no has reclutado a ningún héroe."}
+          </p>
+          <section>
+            <h2>Misión: {etiqueta.nombre}</h2>
+            <p>Presupuesto: {etiqueta.presupuesto} créditos</p>
+            <p>Roles requeridos: {mision?.rolesRequeridos.join(", ") ?? "ninguno"}</p>
+            {mision && <button onClick={evaluar}>Evaluar misión</button>}
+            {evaluacion?.ids === ids && <p role="status">{evaluacion.mensaje}</p>}
+          </section>
+          <section>
+            <h2>Resumen del equipo ({equipo.length}/4)</h2>
+            {equipo.length > 0 && (
+              <>
+                <ul>
+                  {equipo.map(heroe => (
+                    <li key={heroe.id}>
+                      {heroe.nombre}{" "}
+                      <button
+                        aria-label={`Retirar a ${heroe.nombre}`}
+                        onClick={() => despachar({ tipo: "retirar", id: heroe.id })}
+                      >
+                        Retirar
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <button onClick={() => despachar({ tipo: "vaciar" })}>Vaciar equipo</button>
+                <p>
+                  Desglose del coste: {equipo.map(heroe => heroe.coste).join(" + ")} ={" "}
+                  {sumarCreditos(...equipo.map(heroe => heroe.coste))}
+                </p>
+              </>
+            )}
+            {equipo.length === 4 && <p role="status">Equipo completo: no caben más héroes.</p>}
+            <p>
+              Coste: {resumen.coste} créditos · Potencia: {resumen.potencia}
+            </p>
+            <p>Roles: {resumen.roles.join(", ") || "ninguno"}</p>
+            <p>
+              Roles sin cubrir:{" "}
+              {rolesSinCubrir
+                .map(rol => `${rol} (por ejemplo, ${heroes.find(heroe => heroe.rol === rol)?.nombre})`)
+                .join(", ") || "ninguno"}
+            </p>
+          </section>
+          <label>
+            Buscar por nombre <input type="search" value={nombre} onChange={evento => setNombre(evento.target.value)} />
+          </label>
+          <label>
+            Filtrar por rol{" "}
+            <select value={rol} onChange={evento => setRol(evento.target.value)}>
+              <option value="">Todos</option>
+              {roles.map(opcion => (
+                <option key={opcion} value={opcion}>
+                  {opcion}
+                </option>
+              ))}
+            </select>
+          </label>
+          <a href={enlace}>Compartir filtros</a>
+        </>
+      )}
+      {/* Paso 12: carga, error, lista vacía y selección rápida de los héroes filtrados. */}
+      <EstadoCatalogo
+        estado={catalogo.estado}
+        heroes={visibles}
+        error={catalogo.estado === "error" ? catalogo.mensaje : undefined}
+        onReintentar={reintentar}
+        onSeleccionar={id => setSeleccionado(heroes.find(heroe => heroe.id === id) ?? null)}
+      />
+      {catalogo.estado === "listo" && (
+        <div className="catalogo">
+          {visibles.map(heroe => (
+            <TarjetaHeroe
+              key={heroe.id}
+              heroe={heroe}
+              onReclutar={heroe => {
+                setSeleccionado(heroe);
+                despachar({ tipo: "añadir", id: heroe.id });
+              }}
+            />
+          ))}
+        </div>
+      )}
+    </>
+  );
 }
 
 export function App() {
   const [catalogoVisible, setCatalogoVisible] = useState(true);
-  return <main>
-    <header><p>RETO 04 / MI LABORATORIO</p><h1>NEXO · Laboratorio Vite</h1><p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p></header>
-    <button onClick={() => setCatalogoVisible(visible => !visible)}>{catalogoVisible ? "Ocultar catálogo" : "Mostrar catálogo"}</button>
-    {/* El proveedor queda por encima de Catalogo: el equipo se conserva al ocultarlo. */}
-    <ProveedorEquipo>{catalogoVisible && <Catalogo />}</ProveedorEquipo>
-  </main>;
+  return (
+    <main>
+      <header>
+        <p>RETO 04 / MI LABORATORIO</p>
+        <h1>NEXO · Laboratorio Vite</h1>
+        <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
+      </header>
+      <button onClick={() => setCatalogoVisible(visible => !visible)}>
+        {catalogoVisible ? "Ocultar catálogo" : "Mostrar catálogo"}
+      </button>
+      {/* El proveedor queda por encima de Catalogo: el equipo se conserva al ocultarlo. */}
+      <ProveedorEquipo>{catalogoVisible && <Catalogo />}</ProveedorEquipo>
+    </main>
+  );
 }

@@ -10,7 +10,8 @@ export function useCatalogo(url: string) {
   const [mision, setMision] = useState<Mision | undefined>(undefined);
   const [intento, setIntento] = useState(0);
 
-  const mostrarError = (e: unknown) => setCatalogo({ estado: "error", mensaje: e instanceof Error ? e.message : String(e) });
+  const mostrarError = (e: unknown) =>
+    setCatalogo({ estado: "error", mensaje: e instanceof Error ? e.message : String(e) });
   const reintentar = () => setIntento(n => n + 1);
 
   useEffect(() => {
@@ -21,7 +22,9 @@ export function useCatalogo(url: string) {
         setCatalogo({ estado: "listo", datos: validarCatalogo(datos) });
         setMision(validarPrimeraMision(datos));
       })
-      .catch((e: unknown) => { if (!controller.signal.aborted) mostrarError(e); });
+      .catch((e: unknown) => {
+        if (!controller.signal.aborted) mostrarError(e);
+      });
     // Limpieza: se ejecuta al desmontar o antes de volver a pedir.
     return () => controller.abort();
   }, [url, intento]);
