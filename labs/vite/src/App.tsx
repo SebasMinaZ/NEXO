@@ -8,6 +8,7 @@ import { sumarCreditos } from "../../../packages/dominio/reclutar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import type { Heroe, Mision } from "../../../packages/dominio/tipos";
 import { ProveedorEquipo, useEquipo } from "./equipo";
+import { EstadoCatalogo } from "./EstadoCatalogo";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 import { useCatalogo } from "./useCatalogo";
 
@@ -55,8 +56,6 @@ function Catalogo() {
     }
   };
   return <>
-    {catalogo.estado === "cargando" && <p role="status">Buscando héroes…</p>}
-    {catalogo.estado === "error" && <div role="alert"><p>{catalogo.mensaje}</p><button onClick={reintentar}>Reintentar</button></div>}
     {catalogo.estado === "listo" && <>
       <h2>{catalogo.datos.length} héroes disponibles</h2>
       <p role="status">{seleccionado ? `Héroe seleccionado: ${seleccionado.nombre}` : "Aún no has reclutado a ningún héroe."}</p>
@@ -85,9 +84,16 @@ function Catalogo() {
         {roles.map(opcion => <option key={opcion} value={opcion}>{opcion}</option>)}
       </select></label>
       <a href={enlace}>Compartir filtros</a>
-      {visibles.length === 0 && <p role="status">Ningún héroe coincide con la búsqueda.</p>}
-      <div className="catalogo">{visibles.map(heroe => <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={heroe => { setSeleccionado(heroe); despachar({ tipo: "añadir", id: heroe.id }); }} />)}</div>
     </>}
+    {/* Paso 12: carga, error, lista vacía y selección rápida de los héroes filtrados. */}
+    <EstadoCatalogo
+      estado={catalogo.estado}
+      heroes={visibles}
+      error={catalogo.estado === "error" ? catalogo.mensaje : undefined}
+      onReintentar={reintentar}
+      onSeleccionar={id => setSeleccionado(heroes.find(heroe => heroe.id === id) ?? null)}
+    />
+    {catalogo.estado === "listo" && <div className="catalogo">{visibles.map(heroe => <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={heroe => { setSeleccionado(heroe); despachar({ tipo: "añadir", id: heroe.id }); }} />)}</div>}
   </>;
 }
 
