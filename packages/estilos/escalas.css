@@ -1,12 +1,27 @@
 /* Escalas de NEXO. Convierte px a rem dividiendo entre 16. */
 :root {
+  --texto-3xs: 0.5625rem;
+  --texto-2xs: 0.625rem;
   --texto-xs: 0.6875rem;
+  --texto-s: 0.75rem;
   --texto-sm: 0.8125rem;
   --texto-base: 1rem;
   --texto-lg: 1.5rem;
   --texto-titulo: clamp(1.875rem, 3vw, 2.625rem);
   --texto-display: clamp(3.25rem, 6vw, 5.25rem);
+  --texto-marca: 2rem;
+  --texto-mision: 1.5625rem;
   --altura-linea: 1.6;
+  --altura-ajustada: 1.2;
+  --altura-parrafo: 1.7;
+  --altura-display: 0.99;
+  --interletra-marca: -0.0625em;
+  --interletra-display: -0.048em;
+  --cabecera-alto: 5.625rem;
+  --portada-alto: 38.75rem;
+  --portada-texto-ancho: 40rem;
+  --espacio-0: 0.125rem;
+  --espacio-seccion: 4.25rem;
   --altura-linea-titulo: 1.1;
   --interletra-titulo: -0.04em;
   --interletra-etiqueta: 0.2em;
