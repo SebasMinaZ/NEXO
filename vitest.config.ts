@@ -3,6 +3,6 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   resolve: { alias: { "@dominio": fileURLToPath(new URL("./packages/dominio", import.meta.url)) } },
-  // Solo las pruebas unitarias: tests/e2e es de Playwright y se ejecuta aparte.
-  test: { include: ["tests/unit/**/*.test.ts"] },
+  // Solo archivos .test: tests/e2e usa .spec y se ejecuta aparte con Playwright.
+  test: { include: ["tests/**/*.test.{ts,tsx}"] },
 });
