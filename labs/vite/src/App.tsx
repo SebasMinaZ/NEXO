@@ -3,9 +3,10 @@ import { cargarJSON } from "../../../packages/dominio/cargar";
 import { validarCatalogo, validarPrimeraMision } from "../../../packages/dominio/esquemas";
 import { etiquetaMision } from "../../../packages/dominio/etiqueta";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
-import { reclutar, sumarCreditos } from "../../../packages/dominio/reclutar";
+import { sumarCreditos } from "../../../packages/dominio/reclutar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import type { Heroe, Mision } from "../../../packages/dominio/tipos";
+import { ProveedorEquipo, useEquipo } from "./equipo";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 import { useCatalogo } from "./useCatalogo";
 
@@ -24,13 +25,14 @@ function Catalogo() {
   const [busqueda, setBusqueda] = useState("");
   const heroes = catalogo.estado === "listo" ? catalogo.datos : [];
   const visibles = filtrarHeroes(heroes, busqueda);
-  // Paso 6: equipo de hasta 4 héroes distintos. reclutar nunca modifica el array actual.
-  const [equipo, setEquipo] = useState<Heroe[]>([]);
+  // Paso 10: el equipo llega del Context como IDs y se cruza con el catálogo, en orden de reclutamiento.
+  const { ids, despachar } = useEquipo();
+  const equipo = ids.flatMap(id => heroes.filter(heroe => heroe.id === id));
   // Paso 5: el resumen se calcula a partir del equipo.
   const resumen = resumirEquipo(equipo);
   const rolesSinCubrir = [...new Set(heroes.map(heroe => heroe.rol))].filter(rol => !equipo.some(heroe => heroe.rol === rol));
   // Paso 7: resultado de evaluar la misión.
-  const [evaluacion, setEvaluacion] = useState<{ equipo: Heroe[]; mensaje: string } | null>(null);
+  const [evaluacion, setEvaluacion] = useState<{ ids: number[]; mensaje: string } | null>(null);
   const etiqueta = etiquetaMision(mision);
   // Paso 8: pide el catálogo y descarga el módulo a la vez; si una de las dos tareas falla, se muestra el error.
   // Import dinámico (paso 7): el módulo solo se descarga cuando el usuario lo pide.
@@ -42,7 +44,7 @@ function Catalogo() {
       ]);
       validarCatalogo(datos);
       const misionActual = validarPrimeraMision(datos);
-      if (misionActual) setEvaluacion({ equipo, mensaje: evaluarMision(equipo, misionActual) });
+      if (misionActual) setEvaluacion({ ids, mensaje: evaluarMision(equipo, misionActual) });
     } catch (e: unknown) {
       mostrarError(e);
     }
@@ -58,12 +60,13 @@ function Catalogo() {
         <p>Presupuesto: {etiqueta.presupuesto} créditos</p>
         <p>Roles requeridos: {mision?.rolesRequeridos.join(", ") ?? "ninguno"}</p>
         {mision && <button onClick={evaluar}>Evaluar misión</button>}
-        {evaluacion?.equipo === equipo && <p role="status">{evaluacion.mensaje}</p>}
+        {evaluacion?.ids === ids && <p role="status">{evaluacion.mensaje}</p>}
       </section>
       <section>
         <h2>Resumen del equipo ({equipo.length}/4)</h2>
         {equipo.length > 0 && <>
-          <ul>{equipo.map(heroe => <li key={heroe.id}>{heroe.nombre}</li>)}</ul>
+          <ul>{equipo.map(heroe => <li key={heroe.id}>{heroe.nombre} <button aria-label={`Retirar a ${heroe.nombre}`} onClick={() => despachar({ tipo: "retirar", id: heroe.id })}>Retirar</button></li>)}</ul>
+          <button onClick={() => despachar({ tipo: "vaciar" })}>Vaciar equipo</button>
           <p>Desglose del coste: {equipo.map(heroe => heroe.coste).join(" + ")} = {sumarCreditos(...equipo.map(heroe => heroe.coste))}</p>
         </>}
         {equipo.length === 4 && <p role="status">Equipo completo: no caben más héroes.</p>}
@@ -73,7 +76,7 @@ function Catalogo() {
       </section>
       <label>Buscar por nombre <input type="search" value={busqueda} onChange={evento => setBusqueda(evento.target.value)} /></label>
       {visibles.length === 0 && <p role="status">Ningún héroe coincide con la búsqueda.</p>}
-      <div className="catalogo">{visibles.map(heroe => <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={heroe => { setSeleccionado(heroe); setEquipo(actual => reclutar(actual, heroe)); }} />)}</div>
+      <div className="catalogo">{visibles.map(heroe => <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={heroe => { setSeleccionado(heroe); despachar({ tipo: "añadir", id: heroe.id }); }} />)}</div>
     </>}
   </>;
 }
@@ -83,6 +86,7 @@ export function App() {
   return <main>
     <header><p>RETO 04 / MI LABORATORIO</p><h1>NEXO · Laboratorio Vite</h1><p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p></header>
     <button onClick={() => setCatalogoVisible(visible => !visible)}>{catalogoVisible ? "Ocultar catálogo" : "Mostrar catálogo"}</button>
-    {catalogoVisible && <Catalogo />}
+    {/* El proveedor queda por encima de Catalogo: el equipo se conserva al ocultarlo. */}
+    <ProveedorEquipo>{catalogoVisible && <Catalogo />}</ProveedorEquipo>
   </main>;
 }
