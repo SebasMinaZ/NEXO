@@ -1,5 +1,5 @@
 import type { Mision } from "../../../packages/dominio/tipos";
-import { esObjeto, pedir } from "./api";
+import { esListaDe, esObjeto, pedir, pedirJSONPrivado, RespuestaInvalidaError } from "./api";
 import type { Pagina } from "./catalogo";
 
 // Misión tal como la entrega la API v2: riesgo y descripción pueden faltar en las misiones creadas por coordinación.
@@ -35,4 +35,31 @@ export async function obtenerMisiones(): Promise<{ total: number; misiones: Misi
     if (datos.next === null) break;
   }
   return { total, misiones };
+}
+
+export type Lugar = { id: number; nombre: string };
+export type EntradaMision = {
+  nombre: string;
+  lugarId: number;
+  presupuesto: number;
+  objetivo: number;
+  rolesRequeridos: string[];
+};
+
+const esLugar = (valor: unknown): valor is Lugar =>
+  esObjeto(valor) && typeof valor.id === "number" && esTexto(valor.nombre);
+
+const esPaginaLugares = (valor: unknown): valor is Pagina<Lugar> =>
+  esObjeto(valor) && Array.isArray(valor.results) && esListaDe(esLugar)(valor.results);
+
+// Los lugares donde puede ocurrir una misión (GET /lugares, público).
+export async function obtenerLugares(): Promise<Lugar[]> {
+  return (await pedir("/lugares", esPaginaLugares, { cache: "no-store" })).results;
+}
+
+// Publica una misión (POST /misiones). Solo el rol coordinador puede: con otro rol la API responde 403.
+export async function crearMision(token: string, datos: EntradaMision): Promise<MisionCampana> {
+  const json = await pedirJSONPrivado("/misiones", token, "POST", datos);
+  if (!esMision(json)) throw new RespuestaInvalidaError();
+  return json;
 }

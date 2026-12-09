@@ -22,3 +22,29 @@ export function leerFormulario(form: FormData) {
   };
   return equipoSchema.safeParse(datos);
 }
+
+// Una misión nueva: presupuesto de 1 a 1000, objetivo de 1 a 400 y al menos un rol, sin repetir.
+export const misionSchema = z.object({
+  nombre: z.string("El nombre es obligatorio").trim().min(3, "Mínimo 3 caracteres").max(60, "Máximo 60 caracteres"),
+  lugarId: z.number("Elige un lugar").int("Elige un lugar").positive("Elige un lugar"),
+  presupuesto: z
+    .number("El presupuesto debe ser un número")
+    .int("El presupuesto debe ser entero")
+    .min(1, "El presupuesto mínimo es 1")
+    .max(1000, "El presupuesto máximo es 1000"),
+  objetivo: z
+    .number("El objetivo debe ser un número")
+    .int("El objetivo debe ser entero")
+    .min(1, "El objetivo mínimo es 1")
+    .max(400, "El objetivo máximo es 400"),
+  rolesRequeridos: z
+    .array(z.string())
+    .min(1, "Elige al menos un rol")
+    .refine(roles => new Set(roles).size === roles.length, "No repitas roles"),
+});
+
+// El acceso: la API decide si el alias y la clave valen; aquí solo se evita enviar campos vacíos.
+export const accesoSchema = z.object({
+  usuario: z.string("Escribe tu alias").trim().min(1, "Escribe tu alias"),
+  clave: z.string("Escribe tu clave").min(1, "Escribe tu clave"),
+});

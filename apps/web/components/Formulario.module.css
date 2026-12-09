@@ -1,0 +1,131 @@
+.pagina {
+  max-width: var(--ancho-maximo);
+  margin: 0 auto;
+  padding: var(--espacio-7) var(--margen-pagina) var(--espacio-9);
+  line-height: var(--altura-linea);
+}
+
+.pagina h1 {
+  margin: var(--espacio-3) 0 var(--espacio-5);
+  font-size: var(--texto-cabecera);
+  letter-spacing: var(--interletra-titulo);
+  line-height: var(--altura-ajustada);
+}
+
+.formulario {
+  display: grid;
+  gap: var(--espacio-4);
+  max-width: 32rem;
+  padding: var(--espacio-5);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-md);
+  background: var(--color-superficie);
+}
+
+.formulario h2 {
+  margin: 0;
+  font-size: var(--texto-lg);
+}
+
+.campo {
+  display: grid;
+  gap: var(--espacio-2);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.campo input,
+.campo select {
+  padding: var(--espacio-3);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-md);
+  background: var(--color-fondo-profundo);
+  color: var(--color-texto);
+  font: inherit;
+}
+
+.campo input[aria-invalid="true"],
+.campo select[aria-invalid="true"] {
+  border-color: var(--color-peligro);
+}
+
+.grupo {
+  display: grid;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-4);
+  color: var(--color-texto);
+}
+
+.opciones label {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.error {
+  color: var(--color-texto-peligro);
+  font-size: var(--texto-s);
+}
+
+.aviso {
+  padding: var(--espacio-3);
+  border: 1px solid var(--color-peligro);
+  border-radius: var(--radio-md);
+  color: var(--color-texto-peligro);
+  font-size: var(--texto-sm);
+}
+
+.aviso p {
+  margin: 0 0 var(--espacio-2);
+}
+
+.exito {
+  padding: var(--espacio-3);
+  border: 1px solid var(--color-acento);
+  border-radius: var(--radio-md);
+  color: var(--color-texto);
+  font-size: var(--texto-sm);
+}
+
+.primario {
+  justify-self: start;
+  padding: var(--espacio-4) var(--espacio-5);
+  border: 0;
+  background: var(--color-acento);
+  color: var(--color-sobre-acento);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+}
+
+.primario:hover {
+  background: var(--color-acento-hover);
+}
+
+.primario:disabled {
+  opacity: 0.6;
+}
+
+.enlace {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-enlace);
+  font-size: inherit;
+  text-decoration: underline;
+}
+
+.nota {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
