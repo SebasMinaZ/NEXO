@@ -72,7 +72,11 @@ function Catalogo() {
             <h2>Misión: {etiqueta.nombre}</h2>
             <p>Presupuesto: {etiqueta.presupuesto} créditos</p>
             <p>Roles requeridos: {mision?.rolesRequeridos.join(", ") ?? "ninguno"}</p>
-            {mision && <button onClick={evaluar}>Evaluar misión</button>}
+            {mision && (
+              <button className="boton-primario" onClick={evaluar}>
+                Evaluar misión
+              </button>
+            )}
             {evaluacion?.ids === ids && <p role="status">{evaluacion.mensaje}</p>}
           </section>
           <section>
@@ -84,6 +88,7 @@ function Catalogo() {
                     <li key={heroe.id}>
                       {heroe.nombre}{" "}
                       <button
+                        className="boton-primario"
                         aria-label={`Retirar a ${heroe.nombre}`}
                         onClick={() => despachar({ tipo: "retirar", id: heroe.id })}
                       >
@@ -92,7 +97,9 @@ function Catalogo() {
                     </li>
                   ))}
                 </ul>
-                <button onClick={() => despachar({ tipo: "vaciar" })}>Vaciar equipo</button>
+                <button className="boton-primario" onClick={() => despachar({ tipo: "vaciar" })}>
+                  Vaciar equipo
+                </button>
                 <p>
                   Desglose del coste: {equipo.map(heroe => heroe.coste).join(" + ")} ={" "}
                   {sumarCreditos(...equipo.map(heroe => heroe.coste))}
@@ -160,11 +167,11 @@ export function App() {
   return (
     <main>
       <header>
-        <p>RETO 04 / MI LABORATORIO</p>
+        <p className="kicker">Reto 04 / Mi laboratorio</p>
         <h1>NEXO · Laboratorio Vite</h1>
         <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
       </header>
-      <button onClick={() => setCatalogoVisible(visible => !visible)}>
+      <button className="boton-primario" onClick={() => setCatalogoVisible(visible => !visible)}>
         {catalogoVisible ? "Ocultar catálogo" : "Mostrar catálogo"}
       </button>
       {/* El proveedor queda por encima de Catalogo: el equipo se conserva al ocultarlo. */}
