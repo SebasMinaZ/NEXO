@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 import "./esqueleto.css";
 import { Cabecera } from "../components/Cabecera";
+import { Pie } from "../components/Pie";
 import { Proveedores } from "../components/Proveedores";
 
 // Paso 35: next/font descarga las fuentes y crea las variables que usa globals.css.
@@ -26,8 +27,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Proveedores>
           <Cabecera />
           {children}
+          <Pie />
         </Proveedores>
-        <footer className="pie-app">NEXO · Reto 04 · Frontend Universidad de Caldas</footer>
       </body>
     </html>
   );
