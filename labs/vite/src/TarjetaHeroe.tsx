@@ -1,4 +1,4 @@
-import type { Heroe } from "../../../packages/dominio/tipos";
+import type { Heroe } from "@dominio/tipos";
 
 // Paso 5: las estadísticas se recorren desde esta lista para no repetir el marcado.
 const ESTADISTICAS = ["fuerza", "inteligencia", "velocidad"] as const;

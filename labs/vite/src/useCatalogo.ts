@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { cargarJSON } from "../../../packages/dominio/cargar";
-import { validarCatalogo, validarPrimeraMision } from "../../../packages/dominio/esquemas";
-import type { EstadoCarga } from "../../../packages/dominio/estado";
-import type { Heroe, Mision } from "../../../packages/dominio/tipos";
+import { cargarJSON } from "@dominio/cargar";
+import { validarCatalogo, validarPrimeraMision } from "@dominio/esquemas";
+import type { EstadoCarga } from "@dominio/estado";
+import type { Heroe, Mision } from "@dominio/tipos";
 
 // Paso 9: hook propio con la carga del catálogo.
 export function useCatalogo(url: string) {

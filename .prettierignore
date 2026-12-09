@@ -1,0 +1,11 @@
+dist
+node_modules
+package-lock.json
+# Paso 15: depende de Next.js.
+plantillas
+# Archivos entregados con la base del taller.
+tests/e2e
+playwright.config.ts
+*.md
+# Carpeta local de una herramienta, fuera del proyecto.
+.github/modernize

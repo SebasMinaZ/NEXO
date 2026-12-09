@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { cargarJSON } from "../../../packages/dominio/cargar";
-import { validarCatalogo, validarPrimeraMision } from "../../../packages/dominio/esquemas";
-import { etiquetaMision } from "../../../packages/dominio/etiqueta";
-import { filtrarHeroes } from "../../../packages/dominio/filtrar";
-import { serializarFiltros } from "../../../packages/dominio/filtros";
-import { sumarCreditos } from "../../../packages/dominio/reclutar";
-import { resumirEquipo } from "../../../packages/dominio/resumir";
-import type { Heroe, Mision } from "../../../packages/dominio/tipos";
+import { cargarJSON } from "@dominio/cargar";
+import { validarCatalogo, validarPrimeraMision } from "@dominio/esquemas";
+import { etiquetaMision } from "@dominio/etiqueta";
+import { filtrarHeroes } from "@dominio/filtrar";
+import { serializarFiltros } from "@dominio/filtros";
+import { sumarCreditos } from "@dominio/reclutar";
+import { resumirEquipo } from "@dominio/resumir";
+import type { Heroe } from "@dominio/tipos";
 import { ProveedorEquipo, useEquipo } from "./equipo";
 import { EstadoCatalogo } from "./EstadoCatalogo";
 import { TarjetaHeroe } from "./TarjetaHeroe";
@@ -46,7 +46,7 @@ function Catalogo() {
     try {
       const [datos, { evaluarMision }] = await Promise.all([
         cargarJSON<unknown>(URL_CATALOGO),
-        import("../../../packages/dominio/evaluarMision"),
+        import("@dominio/evaluarMision"),
       ]);
       validarCatalogo(datos);
       const misionActual = validarPrimeraMision(datos);
