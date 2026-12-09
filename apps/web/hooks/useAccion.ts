@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useTokenTemporal } from "../context/tokenTemporal";
+import { useSesion } from "../context/sesion";
 import { aErrorUi, type ErrorUi } from "../lib/errorUi";
 
 type Opciones = {
@@ -12,9 +12,9 @@ type Opciones = {
 };
 
 // Paso 18: ejecuta una escritura (POST, PUT, PATCH o DELETE) y guarda su error para mostrarlo.
-// Con un 401 borra el token. Lo que el usuario escribió no se toca: el hook solo guarda el error.
+// Con un 401 limpia la sesión. Lo que el usuario escribió no se toca: el hook solo guarda el error.
 export function useAccion({ mensajes, alNoDisponible }: Opciones = {}) {
-  const { cambiarToken } = useTokenTemporal();
+  const { limpiarSesion } = useSesion();
   const [error, setError] = useState<ErrorUi | undefined>(undefined);
   const [pendiente, setPendiente] = useState(false);
 
@@ -26,7 +26,7 @@ export function useAccion({ mensajes, alNoDisponible }: Opciones = {}) {
       return { ok: true, valor };
     } catch (e: unknown) {
       const ui = aErrorUi(e, mensajes);
-      if (ui.status === 401) cambiarToken("");
+      if (ui.status === 401) limpiarSesion();
       if (ui.status === 404) alNoDisponible?.();
       setError(ui);
       return { ok: false };

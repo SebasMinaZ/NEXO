@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAccion } from "../hooks/useAccion";
 import { useConsulta } from "../hooks/useConsulta";
-import { useTokenTemporal } from "../context/tokenTemporal";
+import { useToken } from "../context/sesion";
 import {
   actualizarAsignacion,
   eliminarAsignacion,
@@ -17,7 +17,7 @@ import { AvisoError } from "./AvisoError";
 
 // Formularios de edición: PATCH cambia la misión; PUT envía equipoId y misionId. Lo escrito se conserva si hay error.
 function Edicion({ asignacion, alCambiar }: { asignacion: Asignacion; alCambiar: () => void }) {
-  const { token } = useTokenTemporal();
+  const token = useToken();
   const [mision, setMision] = useState(String(asignacion.misionId));
   const [equipoCompleto, setEquipoCompleto] = useState(String(asignacion.equipoId));
   const [misionCompleta, setMisionCompleta] = useState(String(asignacion.misionId));
@@ -89,7 +89,7 @@ function Edicion({ asignacion, alCambiar }: { asignacion: Asignacion; alCambiar:
 
 // Paso 18: detalle de una asignación por ID, con PATCH, PUT y eliminación.
 export function FichaAsignacion({ id }: { id: number }) {
-  const { token } = useTokenTemporal();
+  const token = useToken();
   const router = useRouter();
   const { consulta, recargar } = useConsulta(obtenerAsignacion, id);
   const borrado = useAccion();
@@ -106,7 +106,7 @@ export function FichaAsignacion({ id }: { id: number }) {
       </p>
       {consulta.estado === "sinToken" && (
         <p role="status">
-          Pega un token de prueba para ver esta asignación, o <Link href="/ingresar">ingresa</Link>.
+          Inicia sesión para ver esta asignación: <Link href="/ingresar">Ingresar</Link>.
         </p>
       )}
       {consulta.estado === "cargando" && <p role="status">Cargando asignación…</p>}

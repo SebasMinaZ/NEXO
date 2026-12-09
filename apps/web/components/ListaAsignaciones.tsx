@@ -4,13 +4,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { useAccion } from "../hooks/useAccion";
 import { useConsulta } from "../hooks/useConsulta";
-import { useTokenTemporal } from "../context/tokenTemporal";
+import { useToken } from "../context/sesion";
 import { crearAsignacion, eliminarAsignacion, listarAsignaciones, type Asignacion } from "../lib/asignaciones";
 import { AvisoError } from "./AvisoError";
 
 // Paso 18: lista de asignaciones, formulario para crear y botón para eliminar.
 export function ListaAsignaciones() {
-  const { token } = useTokenTemporal();
+  const token = useToken();
   const { consulta, recargar } = useConsulta(listarAsignaciones, undefined);
   const [equipoId, setEquipoId] = useState("");
   const [misionId, setMisionId] = useState("");
@@ -36,7 +36,7 @@ export function ListaAsignaciones() {
     <>
       {consulta.estado === "sinToken" && (
         <p role="status">
-          Pega un token de prueba para ver tus asignaciones, o <Link href="/ingresar">ingresa</Link>.
+          Inicia sesión para ver tus asignaciones: <Link href="/ingresar">Ingresar</Link>.
         </p>
       )}
       {consulta.estado === "cargando" && <p role="status">Cargando asignaciones…</p>}
@@ -63,29 +63,31 @@ export function ListaAsignaciones() {
           </ul>
         ))}
       {borrar.error && <AvisoError error={borrar.error} />}
-      <form
-        onSubmit={evento => {
-          evento.preventDefault();
-          void guardar();
-        }}
-      >
-        <h2>Crear asignación</h2>
-        <p>
-          <label>
-            ID del equipo <input value={equipoId} onChange={evento => setEquipoId(evento.target.value)} />
-          </label>
-        </p>
-        <p>
-          <label>
-            ID de la misión <input value={misionId} onChange={evento => setMisionId(evento.target.value)} />
-          </label>
-        </p>
-        <button type="submit" disabled={crear.pendiente}>
-          {crear.pendiente ? "Guardando…" : "Crear asignación"}
-        </button>
-        {creada && <p role="status">Asignación creada: ID {creada.id}</p>}
-        {crear.error && <AvisoError error={crear.error} onReintentar={() => void guardar()} />}
-      </form>
+      {consulta.estado !== "sinToken" && (
+        <form
+          onSubmit={evento => {
+            evento.preventDefault();
+            void guardar();
+          }}
+        >
+          <h2>Crear asignación</h2>
+          <p>
+            <label>
+              ID del equipo <input value={equipoId} onChange={evento => setEquipoId(evento.target.value)} />
+            </label>
+          </p>
+          <p>
+            <label>
+              ID de la misión <input value={misionId} onChange={evento => setMisionId(evento.target.value)} />
+            </label>
+          </p>
+          <button type="submit" disabled={crear.pendiente}>
+            {crear.pendiente ? "Guardando…" : "Crear asignación"}
+          </button>
+          {creada && <p role="status">Asignación creada: ID {creada.id}</p>}
+          {crear.error && <AvisoError error={crear.error} onReintentar={() => void guardar()} />}
+        </form>
+      )}
       <p>
         <Link href="/equipos">← Volver a mis equipos</Link>
       </p>

@@ -76,8 +76,12 @@ export function pedirPrivado<T>(
   return pedir(ruta, esperado, opcionesPrivadas(token, metodo, cuerpo));
 }
 
-// Un 204 no tiene cuerpo: no se llama a response.json().
-export async function eliminarPrivado(ruta: string, token: string): Promise<void> {
-  const response = await fetch(direccion(ruta), opcionesPrivadas(token, "DELETE"));
+// Petición privada sin cuerpo en la respuesta (204): revisa response.ok y no llama a response.json().
+export async function solicitarPrivado(ruta: string, token: string, metodo: string): Promise<void> {
+  const response = await fetch(direccion(ruta), opcionesPrivadas(token, metodo));
   await revisar(response);
+}
+
+export function eliminarPrivado(ruta: string, token: string): Promise<void> {
+  return solicitarPrivado(ruta, token, "DELETE");
 }

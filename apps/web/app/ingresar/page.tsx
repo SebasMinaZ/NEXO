@@ -1,14 +1,15 @@
+import { PanelAcceso } from "../../components/PanelAcceso";
 import { Pendiente } from "../../components/Pendiente";
 
-// Registro e inicio de sesión contra la API docente.
+// Registro e inicio de sesión contra la API docente. La sesión vive solo en memoria.
 export default function Ingresar() {
   return (
     <main className="pagina">
       <h1>Ingresar</h1>
-      <Pendiente pasos={[19, 20]} titulo="Formulario de acceso">
-        Formulario con alias y clave, con etiquetas visibles y errores junto a cada campo (paso 20). Llama a
-        iniciarSesion o registrarUsuario (paso 19), guarda la respuesta con guardarSesion de useSesion() y redirige a la
-        campaña. Muestra «Ingresando…» mientras espera.
+      <PanelAcceso />
+      <Pendiente pasos={[20]} titulo="Validación de campos">
+        Etiquetas con ayuda y errores junto a cada campo, antes de enviar (paso 20). Por ahora solo se muestra el
+        mensaje que devuelve la API.
       </Pendiente>
     </main>
   );

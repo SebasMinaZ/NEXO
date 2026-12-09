@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 import { useSesion } from "../context/sesion";
+import { cerrarSesion } from "../lib/autenticacion";
+import { aErrorUi, type ErrorUi } from "../lib/errorUi";
 
 const enlaces = [
   { href: "/", texto: "Campaña" },
@@ -12,8 +15,34 @@ const enlaces = [
 
 export function Cabecera() {
   const ruta = usePathname();
-  const { sesion } = useSesion();
+  const router = useRouter();
+  const { sesion, limpiarSesion } = useSesion();
+  const [saliendo, setSaliendo] = useState(false);
+  const [errorSalida, setErrorSalida] = useState<ErrorUi | undefined>(undefined);
   const actual = (href: string) => (ruta === href ? "page" : undefined);
+
+  // Salir: solo se cierra la sesión local si la API confirmó el cierre (204) o dijo que ya no valía (401).
+  // Sin conexión no hay prueba de que el token se revocó: se muestra el error y se permite reintentar.
+  const salir = async () => {
+    if (!sesion) return;
+    setSaliendo(true);
+    setErrorSalida(undefined);
+    try {
+      await cerrarSesion(sesion.token);
+      limpiarSesion();
+      router.push("/ingresar");
+    } catch (e: unknown) {
+      const ui = aErrorUi(e);
+      if (ui.status === 401) {
+        limpiarSesion();
+        router.push("/ingresar");
+      } else {
+        setErrorSalida(ui);
+      }
+    } finally {
+      setSaliendo(false);
+    }
+  };
 
   return (
     <header className="cabecera-app">
@@ -35,11 +64,10 @@ export function Cabecera() {
       {sesion ? (
         <div className="sesion-app">
           <span>{sesion.usuario.usuario}</span>
-          {/* Paso 19: llama a cerrarSesion(sesion.token) y después a limpiarSesion().
-              Si falla la red, muestra el error y permite reintentar. */}
-          <button type="button" className="boton-primario" disabled>
-            Salir
+          <button type="button" className="boton-primario" disabled={saliendo} onClick={() => void salir()}>
+            {saliendo ? "Saliendo…" : errorSalida ? "Reintentar salir" : "Salir"}
           </button>
+          {errorSalida && <span role="alert">{errorSalida.mensaje}</span>}
         </div>
       ) : (
         <Link href="/ingresar" className="boton-primario">

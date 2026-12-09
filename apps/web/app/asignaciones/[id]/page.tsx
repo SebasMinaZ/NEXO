@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import { CampoToken } from "../../../components/CampoToken";
 import { FichaAsignacion } from "../../../components/FichaAsignacion";
 
 type Props = {
@@ -13,7 +12,6 @@ export default async function AsignacionPorId({ params }: Props) {
     <main className="pagina">
       <p className="kicker">Operaciones guardadas</p>
       <h1>Asignación {id}</h1>
-      <CampoToken />
       <FichaAsignacion id={id} />
     </main>
   );

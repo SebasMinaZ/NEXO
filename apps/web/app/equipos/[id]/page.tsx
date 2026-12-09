@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import { CampoToken } from "../../../components/CampoToken";
 import { FichaEquipo } from "../../../components/FichaEquipo";
 
 type Props = {
@@ -14,7 +13,6 @@ export default async function EquipoPorId({ params }: Props) {
     <main className="pagina">
       <p className="kicker">Operaciones guardadas</p>
       <h1>Equipo {id}</h1>
-      <CampoToken />
       <FichaEquipo id={id} />
     </main>
   );

@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { useTokenTemporal } from "../context/tokenTemporal";
+import { useToken } from "../context/sesion";
 import { useAccion } from "../hooks/useAccion";
 import { crearEquipo, type Equipo } from "../lib/equipos";
 import { AvisoError } from "./AvisoError";
 
 // Paso 17: formulario para crear un equipo con POST /equipos. Paso 18: avisa a la lista para reconsultarla.
 export function FormularioEquipo({ onGuardado }: { onGuardado?: () => void }) {
-  const { token } = useTokenTemporal();
+  const token = useToken();
   const [nombre, setNombre] = useState("");
   const [integrantes, setIntegrantes] = useState("");
   const [guardado, setGuardado] = useState<Equipo | undefined>(undefined);

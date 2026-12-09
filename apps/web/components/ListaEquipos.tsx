@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { useConsulta } from "../hooks/useConsulta";
 import { useAccion } from "../hooks/useAccion";
-import { useTokenTemporal } from "../context/tokenTemporal";
+import { useToken } from "../context/sesion";
 import { eliminarEquipo, listarEquipos } from "../lib/equipos";
 import { AvisoError } from "./AvisoError";
 import { FormularioEquipo } from "./FormularioEquipo";
 
 // Paso 18: lista de equipos, formulario para crear y botón para eliminar. Siempre muestra lo que confirma la API.
 export function ListaEquipos() {
-  const { token } = useTokenTemporal();
+  const token = useToken();
   const { consulta, recargar } = useConsulta(listarEquipos, undefined);
   const { error, pendiente, ejecutar } = useAccion({
     mensajes: { 409: "Primero elimina sus asignaciones" },
@@ -26,7 +26,7 @@ export function ListaEquipos() {
     <>
       {consulta.estado === "sinToken" && (
         <p role="status">
-          Pega un token de prueba para ver tus equipos, o <Link href="/ingresar">ingresa</Link>.
+          Inicia sesión para ver tus equipos: <Link href="/ingresar">Ingresar</Link>.
         </p>
       )}
       {consulta.estado === "cargando" && <p role="status">Cargando equipos…</p>}
@@ -53,7 +53,7 @@ export function ListaEquipos() {
           </ul>
         ))}
       {error && <AvisoError error={error} />}
-      <FormularioEquipo onGuardado={recargar} />
+      {consulta.estado !== "sinToken" && <FormularioEquipo onGuardado={recargar} />}
       <p>
         <Link href="/asignaciones">Ver asignaciones</Link>
       </p>

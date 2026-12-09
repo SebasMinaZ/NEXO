@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAccion } from "../hooks/useAccion";
 import { useConsulta } from "../hooks/useConsulta";
-import { useTokenTemporal } from "../context/tokenTemporal";
+import { useToken } from "../context/sesion";
 import { actualizarEquipo, eliminarEquipo, obtenerEquipo, reemplazarEquipo, type Equipo } from "../lib/equipos";
 import { AvisoError } from "./AvisoError";
 
@@ -17,7 +17,7 @@ const aNumeros = (texto: string) =>
 
 // Formularios de edición. Se montan con los datos confirmados por la API y no se borran si hay un error.
 function Edicion({ equipo, alCambiar }: { equipo: Equipo; alCambiar: () => void }) {
-  const { token } = useTokenTemporal();
+  const token = useToken();
   const [nombre, setNombre] = useState(equipo.nombre);
   const [nombreCompleto, setNombreCompleto] = useState(equipo.nombre);
   const [integrantes, setIntegrantes] = useState(equipo.integrantes.join(", "));
@@ -83,7 +83,7 @@ function Edicion({ equipo, alCambiar }: { equipo: Equipo; alCambiar: () => void 
 
 // Paso 18: ficha de un equipo por ID, con edición parcial (PATCH), reemplazo (PUT) y eliminación.
 export function FichaEquipo({ id }: { id: number }) {
-  const { token } = useTokenTemporal();
+  const token = useToken();
   const router = useRouter();
   const { consulta, recargar } = useConsulta(obtenerEquipo, id);
   const borrado = useAccion({ mensajes: { 409: "Primero elimina sus asignaciones" } });
@@ -100,7 +100,7 @@ export function FichaEquipo({ id }: { id: number }) {
       </p>
       {consulta.estado === "sinToken" && (
         <p role="status">
-          Pega un token de prueba para ver este equipo, o <Link href="/ingresar">ingresa</Link>.
+          Inicia sesión para ver este equipo: <Link href="/ingresar">Ingresar</Link>.
         </p>
       )}
       {consulta.estado === "cargando" && <p role="status">Cargando equipo…</p>}
