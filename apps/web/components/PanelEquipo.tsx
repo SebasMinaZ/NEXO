@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEquipo } from "../context/equipo";
+import { AsignarEquipo } from "./AsignarEquipo";
 import { Pendiente } from "./Pendiente";
 
 type Props = {
@@ -27,10 +28,10 @@ export function PanelEquipo({ misionId }: Props) {
       <p>
         Para guardar y gestionar equipos ve a <Link href="/equipos">Mis equipos</Link>.
       </p>
-      <Pendiente pasos={[20, 21, 22]} titulo="Guardar y asignar">
-        Cuando el equipo se arme aquí con el catálogo, guárdalo con crearEquipo (paso 20), valida la respuesta con
-        interpretarEquipo (paso 21) y asígnalo a la misión con asignarEquipo por GraphQL (paso 22) o con
-        crearAsignacion.
+      <AsignarEquipo misionId={misionId} />
+      <Pendiente pasos={[25]} titulo="Guardar el equipo armado aquí">
+        Cuando el equipo se arme en esta página con el catálogo, guárdalo con crearEquipo. Por ahora los equipos se
+        crean en Mis equipos.
       </Pendiente>
     </aside>
   );

@@ -1,4 +1,5 @@
 import { estadoDe, RespuestaInvalidaError } from "./api";
+import { ErrorGraphQL } from "./consultas";
 
 export type ErrorUi = { mensaje: string; status?: number; sinConexion: boolean; formato: boolean };
 
@@ -13,15 +14,19 @@ export function aErrorUi(error: unknown, mensajes: Partial<Record<number, string
   const sinConexion = error instanceof TypeError;
   // La API respondió bien, pero el JSON no pasó la validación (interpretarEquipo, paso 21).
   const formato = error instanceof RespuestaInvalidaError;
+  // Un error de GraphQL trae su propio mensaje (p. ej. "Misión inexistente"): se muestra tal cual.
+  const deGraphQL = error instanceof ErrorGraphQL;
   const original = error instanceof Error ? error.message : String(error);
   const mensaje =
     (status !== undefined ? mensajes[status] : undefined) ??
-    (status === 404
-      ? "El recurso no está disponible"
-      : sinConexion
-        ? "No pudimos conectar con la API."
-        : formato
-          ? "La API respondió con un formato inesperado."
-          : original);
+    (deGraphQL
+      ? original
+      : status === 404
+        ? "El recurso no está disponible"
+        : sinConexion
+          ? "No pudimos conectar con la API."
+          : formato
+            ? "La API respondió con un formato inesperado."
+            : original);
   return { mensaje, status, sinConexion, formato };
 }
