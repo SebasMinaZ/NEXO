@@ -4,12 +4,15 @@ import styles from "./TarjetaHeroe.module.css";
 
 type Props = {
   heroe: Heroe;
+  seleccionada?: boolean;
+  onReclutar?: (heroe: Heroe) => void;
 };
 
 // Tarjeta de un héroe del catálogo. Recibe los datos por props; no hace peticiones.
-export function TarjetaHeroe({ heroe }: Props) {
+// `seleccionada` solo cambia el estilo; el botón Reclutar aparece solo si llega `onReclutar`.
+export function TarjetaHeroe({ heroe, seleccionada = false, onReclutar }: Props) {
   return (
-    <article className={styles.tarjeta}>
+    <article className={`${styles.tarjeta} ${seleccionada ? styles.seleccionada : ""}`}>
       <div className={styles.cuerpo}>
         <h2 className={styles.nombre}>
           <EnlaceHeroe heroe={heroe} />
@@ -17,6 +20,11 @@ export function TarjetaHeroe({ heroe }: Props) {
         <p className={styles.rol}>
           {heroe.rol} · {heroe.coste} créditos
         </p>
+        {onReclutar && (
+          <button type="button" className="boton-primario" onClick={() => onReclutar(heroe)}>
+            Reclutar
+          </button>
+        )}
       </div>
     </article>
   );
