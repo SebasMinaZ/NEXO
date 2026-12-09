@@ -3,10 +3,12 @@ import { cargarJSON } from "../../../packages/dominio/cargar";
 import { validarCatalogo, validarPrimeraMision } from "../../../packages/dominio/esquemas";
 import { etiquetaMision } from "../../../packages/dominio/etiqueta";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
+import { serializarFiltros } from "../../../packages/dominio/filtros";
 import { sumarCreditos } from "../../../packages/dominio/reclutar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import type { Heroe, Mision } from "../../../packages/dominio/tipos";
 import { ProveedorEquipo, useEquipo } from "./equipo";
+import { EstadoCatalogo } from "./EstadoCatalogo";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 import { useCatalogo } from "./useCatalogo";
 
@@ -22,15 +24,19 @@ function Catalogo() {
   // Paso 2: héroe elegido con el botón «Reclutar» de una tarjeta.
   const [seleccionado, setSeleccionado] = useState<Heroe | null>(null);
   // Paso 4: texto del buscador. La lista filtrada se calcula en cada render, no se guarda en otro estado.
-  const [busqueda, setBusqueda] = useState("");
+  // Paso 11: los filtros empiezan con lo que traiga la URL, para restaurar un enlace compartido.
+  const [nombre, setNombre] = useState(() => new URLSearchParams(window.location.search).get("nombre") ?? "");
+  const [rol, setRol] = useState(() => new URLSearchParams(window.location.search).get("rol") ?? "");
+  const enlace = `${window.location.pathname}?${serializarFiltros(nombre, rol)}`;
   const heroes = catalogo.estado === "listo" ? catalogo.datos : [];
-  const visibles = filtrarHeroes(heroes, busqueda);
+  const roles = [...new Set(heroes.map(heroe => heroe.rol))];
+  const visibles = filtrarHeroes(heroes, nombre).filter(heroe => rol === "" || heroe.rol === rol);
   // Paso 10: el equipo llega del Context como IDs y se cruza con el catálogo, en orden de reclutamiento.
   const { ids, despachar } = useEquipo();
   const equipo = ids.flatMap(id => heroes.filter(heroe => heroe.id === id));
   // Paso 5: el resumen se calcula a partir del equipo.
   const resumen = resumirEquipo(equipo);
-  const rolesSinCubrir = [...new Set(heroes.map(heroe => heroe.rol))].filter(rol => !equipo.some(heroe => heroe.rol === rol));
+  const rolesSinCubrir = roles.filter(rol => !equipo.some(heroe => heroe.rol === rol));
   // Paso 7: resultado de evaluar la misión.
   const [evaluacion, setEvaluacion] = useState<{ ids: number[]; mensaje: string } | null>(null);
   const etiqueta = etiquetaMision(mision);
@@ -50,8 +56,6 @@ function Catalogo() {
     }
   };
   return <>
-    {catalogo.estado === "cargando" && <p role="status">Buscando héroes…</p>}
-    {catalogo.estado === "error" && <div role="alert"><p>{catalogo.mensaje}</p><button onClick={reintentar}>Reintentar</button></div>}
     {catalogo.estado === "listo" && <>
       <h2>{catalogo.datos.length} héroes disponibles</h2>
       <p role="status">{seleccionado ? `Héroe seleccionado: ${seleccionado.nombre}` : "Aún no has reclutado a ningún héroe."}</p>
@@ -74,10 +78,22 @@ function Catalogo() {
         <p>Roles: {resumen.roles.join(", ") || "ninguno"}</p>
         <p>Roles sin cubrir: {rolesSinCubrir.map(rol => `${rol} (por ejemplo, ${heroes.find(heroe => heroe.rol === rol)?.nombre})`).join(", ") || "ninguno"}</p>
       </section>
-      <label>Buscar por nombre <input type="search" value={busqueda} onChange={evento => setBusqueda(evento.target.value)} /></label>
-      {visibles.length === 0 && <p role="status">Ningún héroe coincide con la búsqueda.</p>}
-      <div className="catalogo">{visibles.map(heroe => <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={heroe => { setSeleccionado(heroe); despachar({ tipo: "añadir", id: heroe.id }); }} />)}</div>
+      <label>Buscar por nombre <input type="search" value={nombre} onChange={evento => setNombre(evento.target.value)} /></label>
+      <label>Filtrar por rol <select value={rol} onChange={evento => setRol(evento.target.value)}>
+        <option value="">Todos</option>
+        {roles.map(opcion => <option key={opcion} value={opcion}>{opcion}</option>)}
+      </select></label>
+      <a href={enlace}>Compartir filtros</a>
     </>}
+    {/* Paso 12: carga, error, lista vacía y selección rápida de los héroes filtrados. */}
+    <EstadoCatalogo
+      estado={catalogo.estado}
+      heroes={visibles}
+      error={catalogo.estado === "error" ? catalogo.mensaje : undefined}
+      onReintentar={reintentar}
+      onSeleccionar={id => setSeleccionado(heroes.find(heroe => heroe.id === id) ?? null)}
+    />
+    {catalogo.estado === "listo" && <div className="catalogo">{visibles.map(heroe => <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={heroe => { setSeleccionado(heroe); despachar({ tipo: "añadir", id: heroe.id }); }} />)}</div>}
   </>;
 }
 
