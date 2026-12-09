@@ -3,3 +3,7 @@ dist
 .next
 .env*
 !.env.example
+.claude/
+CLAUDE.md
+estudio/
+apps/web/AGENTS.md

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useAccion } from "../hooks/useAccion";
 import { useConsulta } from "../hooks/useConsulta";
 import { useToken } from "../context/sesion";
+import { normalizarIds } from "../../../packages/dominio/normalizarIds";
 import { actualizarEquipo, eliminarEquipo, obtenerEquipo, reemplazarEquipo, type Equipo } from "../lib/equipos";
 import { AvisoError } from "./AvisoError";
 
@@ -21,6 +22,7 @@ function Edicion({ equipo, alCambiar }: { equipo: Equipo; alCambiar: () => void 
   const [nombre, setNombre] = useState(equipo.nombre);
   const [nombreCompleto, setNombreCompleto] = useState(equipo.nombre);
   const [integrantes, setIntegrantes] = useState(equipo.integrantes.join(", "));
+  const [idsInvalidos, setIdsInvalidos] = useState(false);
   const parcial = useAccion({ alNoDisponible: alCambiar });
   const completo = useAccion({ alNoDisponible: alCambiar });
 
@@ -29,8 +31,16 @@ function Edicion({ equipo, alCambiar }: { equipo: Equipo; alCambiar: () => void 
     if (resultado.ok) alCambiar();
   };
   const reemplazar = async () => {
+    // Paso 26: normalizarIds valida lo escrito. Si descarta algo (inválido o repetido), se avisa y no se envía.
+    const escritos = aNumeros(integrantes);
+    const validos = normalizarIds(escritos);
+    if (validos.length !== escritos.length) {
+      setIdsInvalidos(true);
+      return;
+    }
+    setIdsInvalidos(false);
     const resultado = await completo.ejecutar(() =>
-      reemplazarEquipo(token, equipo.id, { nombre: nombreCompleto, integrantes: aNumeros(integrantes) }),
+      reemplazarEquipo(token, equipo.id, { nombre: nombreCompleto, integrantes: validos }),
     );
     if (resultado.ok) alCambiar();
   };
@@ -69,9 +79,16 @@ function Edicion({ equipo, alCambiar }: { equipo: Equipo; alCambiar: () => void 
         <p>
           <label>
             IDs de héroes, separados por comas{" "}
-            <input value={integrantes} onChange={evento => setIntegrantes(evento.target.value)} />
+            <input
+              value={integrantes}
+              onChange={evento => {
+                setIntegrantes(evento.target.value);
+                setIdsInvalidos(false);
+              }}
+            />
           </label>
         </p>
+        {idsInvalidos && <p role="alert">Hay IDs inválidos o repetidos: usa enteros positivos sin repetir</p>}
         <button type="submit" disabled={completo.pendiente}>
           Reemplazar equipo
         </button>
