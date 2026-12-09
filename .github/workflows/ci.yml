@@ -37,6 +37,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Instalar dependencias de la raíz
+        working-directory: .
+        run: npm ci
       - name: Instalar dependencias
         run: npm ci
       - name: Lint
